@@ -39,6 +39,7 @@ val CATALOG = listOf(
     AppDef("com.acikdefter.app", "Açık Defter", "acik-defter", 0xFF22C55E, "Haftalık planlayıcı"),
     AppDef("com.rota.app", "Rota", "rota", 0xFF246BFF, "Planla · takip et · başar"),
     AppDef("com.seyir.ekran", "Seyir", "seyir", 0xFF2DD4BF, "Ekran süresi ve kontrol"),
+    AppDef("com.hamza.cevirbak", "Çevir Bak", null, 0xFFEC4899, "Ekran çevirisi · telefondan yedeklenir"),
 )
 
 @Serializable data class LogEntry(val at: Long, val text: String, val ok: Boolean = true)
