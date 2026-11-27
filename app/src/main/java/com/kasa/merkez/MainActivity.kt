@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         Sync.schedule(this)
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme(primary = K.Gold, onPrimary = Color(0xFF2A1A00), background = K.Bg, surface = K.Surface, surfaceVariant = K.Surface2,
+            MaterialTheme(colorScheme = darkColorScheme(primary = K.Gold, onPrimary = Color(0xFF2A1A00), background = K.Bg, onBackground = K.Ink, surface = K.Surface, surfaceVariant = K.Surface2,
                 onSurface = K.Ink, onSurfaceVariant = K.Muted, outline = K.Line, surfaceContainer = K.Surface, surfaceContainerHigh = K.Surface2, surfaceContainerHighest = K.Surface2, error = K.Red)) {
                 Box(Modifier.fillMaxSize().background(K.Bg)) {
                     Scaffold(containerColor = K.Bg, bottomBar = {
