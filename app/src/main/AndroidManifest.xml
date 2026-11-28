@@ -9,7 +9,10 @@
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- kişisel kullanım: yüklü uygulamaları kasaya ekleyebilmek için -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- kişisel kullanım: yüklü uygulamaları kasaya ekleyebilmek ve izinlerini denetleyebilmek için -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
 
     <application
@@ -33,17 +36,42 @@
             </intent-filter>
         </activity>
 
+        <!-- Kasa Kimlik: ortak kilit -->
+        <activity android:name=".KimlikActivity" android:exported="true" android:theme="@style/Theme.Kasa.Clear" android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="com.kasa.merkez.KIMLIK" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <receiver android:name=".InstallReceiver" android:exported="false" />
-        <receiver android:name=".SyncReceiver" android:exported="false">
+        <receiver android:name=".BootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 
+        <receiver android:name=".KasaWidget" android:exported="false" android:label="Kasa güncellemeleri">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
+        </receiver>
+
+        <service android:name=".KasaTile" android:exported="true" android:label="Kasa" android:icon="@drawable/ic_notif"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+        </service>
+
+        <!-- ekosistem kapısı: çağıranın imzası kodda denetlenir -->
+        <provider android:name=".EcoProvider" android:authorities="com.kasa.merkez.eco" android:exported="true" />
+
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files"
             android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
     </application>
+
+    <queries>
+        <intent><action android:name="com.kasa.merkez.KIMLIK" /></intent>
+    </queries>
 </manifest>

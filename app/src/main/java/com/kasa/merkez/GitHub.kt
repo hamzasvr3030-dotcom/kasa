@@ -46,56 +46,122 @@ object GitHub {
     fun ensureRepo(owner: String, repo: String) {
         try { call("$API/repos/$owner/$repo") } catch (e: GhError) {
             if (e.code != 404) throw e
-            call("$API/user/repos", "POST", JSONObject().put("name", repo).put("private", true).put("auto_init", true).put("description", "Kasa: uygulamaların özel APK kasası"))
+            call("$API/user/repos", "POST", JSONObject().put("name", repo).put("private", true).put("auto_init", true).put("description", "Kasa: uygulamaların özel kasası"))
             Thread.sleep(1500)
         }
     }
 
-    private fun relFrom(o: JSONObject, private: Boolean): List<Rel> {
+    private fun relFrom(o: JSONObject, private: Boolean, ext: String = ".apk"): List<Rel> {
         val a = o.getJSONArray("assets"); val out = ArrayList<Rel>()
         for (i in 0 until a.length()) {
             val x = a.getJSONObject(i); val n = x.getString("name")
-            if (!n.endsWith(".apk")) continue
-            val ver = if (private) n.removeSuffix(".apk").substringAfterLast("_") else o.getString("tag_name").removePrefix("v")
+            if (!n.endsWith(ext)) continue
+            val ver = if (private) n.removeSuffix(ext).substringAfterLast("_") else o.getString("tag_name").removePrefix("v")
             out += Rel(ver, if (private) x.getString("url") else x.getString("browser_download_url"),
-                x.optLong("size"), o.optString("body"), x.getLong("id"), private, x.optString("updated_at").take(10))
+                x.optLong("size"), o.optString("body"), x.getLong("id"), private, (if (private) x.optString("updated_at") else o.optString("published_at")).take(10),
+                pre = o.optBoolean("prerelease"), tag = o.optString("tag_name"), digest = x.optString("digest").removePrefix("sha256:"))
         }
         return out
     }
 
-    /** Herkese açık depodaki son sürüm. null = sürüm yok. */
+    /** Herkese açık depodaki son kararlı sürüm. null = sürüm yok. */
     fun latestPublic(repo: String): Rel? = try {
         relFrom(JSONObject(call("$API/repos/$OWNER/$repo/releases/latest", auth = Token.has)), false).firstOrNull()
     } catch (e: GhError) { if (e.code == 404) null else throw e }
 
+    /** Herkese açık depodaki bütün sürümler (beta/deneysel "pre-release" dahil), yeniden eskiye. */
+    fun releases(repo: String): List<Rel> = try {
+        val arr = JSONArray(call("$API/repos/$OWNER/$repo/releases?per_page=40", auth = Token.has))
+        (0 until arr.length()).map { arr.getJSONObject(it) }.filter { !it.optBoolean("draft") }.flatMap { relFrom(it, false).take(1) }
+            .sortedWith { a, b -> cmpVer(b.version, a.version) }
+    } catch (e: GhError) { if (e.code == 404) emptyList() else throw e }
+
     // ---------- kasa (özel depo): her uygulama bir sürüm (tag = paket adı), varlıklar <paket>_<sürüm>.apk ----------
-    private fun vaultRelease(owner: String, repo: String, pkg: String, create: Boolean, name: String = pkg): JSONObject? = try {
-        JSONObject(call("$API/repos/$owner/$repo/releases/tags/$pkg"))
+    private fun vaultRelease(owner: String, repo: String, tag: String, create: Boolean, name: String = tag, body: String = "Kasa yedekleri: $name ($tag)"): JSONObject? = try {
+        JSONObject(call("$API/repos/$owner/$repo/releases/tags/$tag"))
     } catch (e: GhError) {
         if (e.code != 404 || !create) null
-        else JSONObject(call("$API/repos/$owner/$repo/releases", "POST", JSONObject().put("tag_name", pkg).put("name", name).put("body", "Kasa yedekleri: $name ($pkg)")))
+        else JSONObject(call("$API/repos/$owner/$repo/releases", "POST", JSONObject().put("tag_name", tag).put("name", name).put("body", body)))
     }
 
     fun vaultList(owner: String, repo: String, pkg: String): List<Rel> =
-        vaultRelease(owner, repo, pkg, false)?.let { relFrom(it, true) }?.sortedWith { a, b -> if (newer(a.version, b.version)) -1 else if (newer(b.version, a.version)) 1 else 0 } ?: emptyList()
+        vaultRelease(owner, repo, pkg, false)?.let { relFrom(it, true) }?.sortedWith { a, b -> cmpVer(b.version, a.version) } ?: emptyList()
+
+    private fun upload(owner: String, repo: String, releaseId: Long, fname: String, f: File, type: String, progress: (Float) -> Unit): JSONObject {
+        val c = open("https://uploads.github.com/repos/$owner/$repo/releases/$releaseId/assets?name=${URLEncoder.encode(fname, "UTF-8")}", "POST")
+        c.doOutput = true; c.setFixedLengthStreamingMode(f.length()); c.setRequestProperty("Content-Type", type)
+        c.outputStream.use { o -> f.inputStream().use { i -> val buf = ByteArray(64 * 1024); var done = 0L; while (true) { val n = i.read(buf); if (n < 0) break; o.write(buf, 0, n); done += n; progress(done.toFloat() / f.length()) } } }
+        if (c.responseCode >= 400) throw GhError(c.responseCode, explain(c.responseCode, c.body()))
+        return JSONObject(c.body())
+    }
 
     /** APK'yi kasaya yükler; aynı sürüm varsa üzerine yazar, en yeni [keep] sürümü tutar. */
     fun vaultUpload(owner: String, repo: String, pkg: String, name: String, version: String, f: File, keep: Int = 4, progress: (Float) -> Unit = {}) {
         val rel = vaultRelease(owner, repo, pkg, true, name)!!
-        val id = rel.getLong("id")
         val fname = "${pkg}_$version.apk"
         val assets = rel.getJSONArray("assets")
         for (i in 0 until assets.length()) { val a = assets.getJSONObject(i); if (a.getString("name") == fname) call("$API/repos/$owner/$repo/releases/assets/${a.getLong("id")}", "DELETE") }
-        val c = open("https://uploads.github.com/repos/$owner/$repo/releases/$id/assets?name=${URLEncoder.encode(fname, "UTF-8")}", "POST")
-        c.doOutput = true; c.setFixedLengthStreamingMode(f.length()); c.setRequestProperty("Content-Type", "application/vnd.android.package-archive")
-        c.outputStream.use { o -> f.inputStream().use { i -> val buf = ByteArray(64 * 1024); var done = 0L; while (true) { val n = i.read(buf); if (n < 0) break; o.write(buf, 0, n); done += n; progress(done.toFloat() / f.length()) } } }
-        if (c.responseCode >= 400) throw GhError(c.responseCode, explain(c.responseCode, c.body()))
-        // eskileri temizle
-        val all = vaultList(owner, repo, pkg)
-        all.drop(keep).forEach { runCatching { call("$API/repos/$owner/$repo/releases/assets/${it.assetId}", "DELETE") } }
+        upload(owner, repo, rel.getLong("id"), fname, f, "application/vnd.android.package-archive", progress)
+        vaultList(owner, repo, pkg).drop(keep).forEach { runCatching { call("$API/repos/$owner/$repo/releases/assets/${it.assetId}", "DELETE") } }
     }
 
-    fun vaultDelete(owner: String, repo: String, r: Rel) { call("$API/repos/$owner/$repo/releases/assets/${r.assetId}", "DELETE") }
+    fun deleteAsset(owner: String, repo: String, id: Long) { call("$API/repos/$owner/$repo/releases/assets/$id", "DELETE") }
+
+    /** Özel depodaki bütün varlıkların toplam boyutu ve sürüm sayısı. */
+    fun vaultUsage(owner: String, repo: String): Pair<Long, Int> {
+        val arr = JSONArray(call("$API/repos/$owner/$repo/releases?per_page=100"))
+        var bytes = 0L; var n = 0
+        for (i in 0 until arr.length()) { val a = arr.getJSONObject(i).getJSONArray("assets"); for (j in 0 until a.length()) { bytes += a.getJSONObject(j).optLong("size"); n++ } }
+        return bytes to n
+    }
+
+    // ---------- şifreli veri yedekleri: tag = "veri-<paket>", varlıklar <paket>_<yyyyMMdd-HHmm>.kbak ----------
+    fun dataList(owner: String, repo: String, pkg: String): List<DataBackup> {
+        val r = vaultRelease(owner, repo, "veri-$pkg", false) ?: return emptyList()
+        val a = r.getJSONArray("assets")
+        return (0 until a.length()).map { a.getJSONObject(it) }.filter { it.getString("name").endsWith(".kbak") }.map {
+            DataBackup(pkg, it.getString("name"), runCatching { java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).parse(it.getString("name").removeSuffix(".kbak").substringAfterLast("_"))!!.time }.getOrDefault(0),
+                it.optLong("size"), it.getLong("id"), it.getString("url"))
+        }.sortedByDescending { it.at }
+    }
+
+    fun dataUpload(owner: String, repo: String, pkg: String, name: String, f: File, keep: Int, progress: (Float) -> Unit = {}) {
+        val rel = vaultRelease(owner, repo, "veri-$pkg", true, "$name verisi", "Kasa: $name uygulamasının şifreli veri yedekleri (AES-256-GCM)")!!
+        val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date())
+        upload(owner, repo, rel.getLong("id"), "${pkg}_$stamp.kbak", f, "application/octet-stream", progress)
+        dataList(owner, repo, pkg).drop(keep).forEach { runCatching { deleteAsset(owner, repo, it.assetId) } }
+    }
+
+    /** Veri kasası yapılandırması (tuz + doğrulayıcı) özel depoda "kasa-config" sürümünde tutulur. */
+    fun putConfig(owner: String, repo: String, json: String, tmp: File) {
+        val rel = vaultRelease(owner, repo, "kasa-config", true, "Kasa yapılandırması", "Veri kasası parametreleri (gizli bilgi içermez)")!!
+        val a = rel.getJSONArray("assets")
+        for (i in 0 until a.length()) if (a.getJSONObject(i).getString("name") == "config.json") deleteAsset(owner, repo, a.getJSONObject(i).getLong("id"))
+        tmp.writeText(json); upload(owner, repo, rel.getLong("id"), "config.json", tmp, "application/json") {}
+    }
+    fun getConfig(owner: String, repo: String, tmp: File): String? {
+        val rel = vaultRelease(owner, repo, "kasa-config", false) ?: return null
+        val a = rel.getJSONArray("assets")
+        for (i in 0 until a.length()) { val x = a.getJSONObject(i); if (x.getString("name") == "config.json") { download(Rel("config", x.getString("url"), x.optLong("size"), private = true), tmp) {}; return tmp.readText() } }
+        return null
+    }
+
+    // ---------- çökme raporu → issue ----------
+    fun createIssue(owner: String, repo: String, title: String, body: String): Pair<Int, String> {
+        val o = JSONObject(call("$API/repos/$owner/$repo/issues", "POST", JSONObject().put("title", title).put("body", body)))
+        return o.getInt("number") to o.getString("html_url")
+    }
+    fun comment(owner: String, repo: String, issue: Int, body: String) { call("$API/repos/$owner/$repo/issues/$issue/comments", "POST", JSONObject().put("body", body)) }
+
+    // ---------- GitHub Actions ----------
+    fun lastRun(repo: String): CiRun? = try {
+        val runs = JSONObject(call("$API/repos/$OWNER/$repo/actions/runs?per_page=1", auth = Token.has)).getJSONArray("workflow_runs")
+        if (runs.length() == 0) null else runs.getJSONObject(0).let { r ->
+            val f = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+            val secs = runCatching { (f.parse(r.getString("updated_at"))!!.time - f.parse(r.getString("run_started_at"))!!.time) / 1000 }.getOrDefault(0)
+            CiRun(repo, r.optString("status"), r.optString("conclusion"), secs, r.optString("html_url"), r.optString("updated_at").take(16).replace('T', ' '))
+        }
+    } catch (e: GhError) { if (e.code == 404) null else throw e }
 
     /** Herkese açık ya da özel varlığı indirir (yönlendirmelerde anahtar gönderilmez). */
     fun download(r: Rel, dest: File, progress: (Float) -> Unit): File {
