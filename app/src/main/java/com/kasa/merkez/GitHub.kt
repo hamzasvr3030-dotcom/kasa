@@ -24,11 +24,33 @@ object GitHub {
 
     private fun HttpURLConnection.body(): String = (if (responseCode < 400) inputStream else errorStream)?.bufferedReader()?.readText() ?: ""
 
+    /** GET yanıtları ETag ile önbelleklenir: "değişmedi" (304) yanıtı GitHub istek sınırından düşmez. */
+    private fun cacheFile(url: String, auth: Boolean): File? = runCatching {
+        File(Store.ctx.cacheDir, "gh").apply { mkdirs() }.let { File(it, "${url.hashCode()}_${if (auth) 1 else 0}.json") }
+    }.getOrNull()
+
     private fun call(url: String, method: String = "GET", json: JSONObject? = null, auth: Boolean = true): String {
         val c = open(url, method, auth)
+        val cf = if (method == "GET") cacheFile(url, auth) else null
+        val cached = cf?.takeIf { it.exists() }?.let { f -> runCatching { JSONObject(f.readText()) }.getOrNull() }
+        cached?.optString("etag")?.takeIf { it.isNotBlank() }?.let { c.setRequestProperty("If-None-Match", it) }
         if (json != null) { c.doOutput = true; c.setRequestProperty("Content-Type", "application/json"); c.outputStream.use { it.write(json.toString().toByteArray()) } }
-        val code = c.responseCode; val b = c.body()
-        if (code >= 400) throw GhError(code, explain(code, b))
+        val code = c.responseCode
+        if (code == 304 && cached != null) return cached.getString("body")
+        val b = c.body()
+        if (code >= 400) {
+            val limited = code == 429 || (code == 403 && (b.contains("rate limit", true) || c.getHeaderField("X-RateLimit-Remaining") == "0"))
+            if (limited && cached != null) return cached.getString("body")   // sınır doluyken son bilinen yanıtla devam
+            if (limited) {
+                val reset = c.getHeaderField("X-RateLimit-Reset")?.toLongOrNull()
+                val at = reset?.let { java.text.SimpleDateFormat("HH:mm", java.util.Locale("tr")).format(java.util.Date(it * 1000)) }
+                throw GhError(403, "GitHub istek sınırı doldu" + (at?.let { ", $it'de açılır" } ?: ", biraz sonra dene") +
+                    if (!Token.has) ". Ayarlar'dan GitHub anahtarı bağlarsan sınır saatte 5000 olur." else "")
+            }
+            throw GhError(code, explain(code, b))
+        }
+        val etag = c.getHeaderField("ETag")
+        if (cf != null && etag != null) runCatching { cf.writeText(JSONObject().put("etag", etag).put("body", b).toString()) }
         return b
     }
 
