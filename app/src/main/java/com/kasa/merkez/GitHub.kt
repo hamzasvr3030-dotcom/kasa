@@ -86,13 +86,56 @@ object GitHub {
         return out
     }
 
+    // ---------- API'siz yol: GitHub web sayfaları istek sınırına tabi değil ----------
+    // Mobil veride aynı IP'yi binlerce kişi paylaştığı için kimliksiz API sınırı (saatte 60)
+    // çoğu zaman başkaları yüzünden dolu oluyor. Anahtar yoksa sürümler web akışından okunur.
+    private fun web(url: String): String {
+        val c = URL(url).openConnection() as HttpURLConnection
+        c.connectTimeout = 15000; c.readTimeout = 30000; c.setRequestProperty("User-Agent", "Kasa-Android")
+        val code = c.responseCode
+        if (code == 404) throw GhError(404, "Bulunamadı")
+        if (code >= 400) throw GhError(code, "GitHub sayfası açılamadı (HTTP $code)")
+        return c.inputStream.bufferedReader().readText()
+    }
+
+    private fun unXml(s: String) = s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&")
+
+    private fun htmlToNotes(h: String): String = unXml(h)
+        .replace(Regex("<h[1-6][^>]*>", RegexOption.IGNORE_CASE), "\n## ").replace(Regex("<li[^>]*>", RegexOption.IGNORE_CASE), "\n- ")
+        .replace(Regex("<br\\s*/?>|</p>|</h[1-6]>", RegexOption.IGNORE_CASE), "\n").replace(Regex("<[^>]+>"), "")
+        .let { unXml(it) }.lines().map { it.trimEnd() }.joinToString("\n").replace(Regex("\n{3,}"), "\n\n").trim()
+
+    private fun sizeOf(txt: String): Long {
+        val m = Regex("([0-9]+(?:[.,][0-9]+)?)\\s*(KB|MB|GB)").find(txt) ?: return 0
+        val v = m.groupValues[1].replace(',', '.').toDoubleOrNull() ?: return 0
+        return (v * when (m.groupValues[2]) { "KB" -> 1024.0; "MB" -> 1024.0 * 1024; else -> 1024.0 * 1024 * 1024 }).toLong()
+    }
+
+    private fun releasesWeb(repo: String, max: Int = 3): List<Rel> {
+        val atom = web("https://github.com/$OWNER/$repo/releases.atom")
+        val out = ArrayList<Rel>()
+        for (m in Regex("<entry>(.*?)</entry>", RegexOption.DOT_MATCHES_ALL).findAll(atom)) {
+            if (out.size >= max) break
+            val e = m.groupValues[1]
+            val tag = Regex("/releases/tag/([^\"<]+)").find(e)?.groupValues?.get(1)?.let { java.net.URLDecoder.decode(it, "UTF-8") } ?: continue
+            val date = Regex("<updated>([^<]+)</updated>").find(e)?.groupValues?.get(1)?.take(10) ?: ""
+            val notes = Regex("<content type=\"html\">(.*?)</content>", RegexOption.DOT_MATCHES_ALL).find(e)?.groupValues?.get(1)?.let { htmlToNotes(it) } ?: ""
+            val assets = runCatching { web("https://github.com/$OWNER/$repo/releases/expanded_assets/${URLEncoder.encode(tag, "UTF-8")}") }.getOrNull() ?: continue
+            val am = Regex("href=\"(/$OWNER/$repo/releases/download/[^\"]+?\\.apk)\"").find(assets) ?: continue
+            val after = assets.substring(am.range.last, (am.range.last + 1500).coerceAtMost(assets.length))
+            out += Rel(tag.removePrefix("v"), "https://github.com" + am.groupValues[1], sizeOf(after), notes, 0, false, date,
+                tag = tag, digest = Regex("SHA-256:\\s*([0-9a-fA-F]{64})").find(notes)?.groupValues?.get(1)?.lowercase() ?: "")
+        }
+        return out.sortedWith { a, b -> cmpVer(b.version, a.version) }
+    }
+
     /** Herkese açık depodaki son kararlı sürüm. null = sürüm yok. */
-    fun latestPublic(repo: String): Rel? = try {
+    fun latestPublic(repo: String): Rel? = if (!Token.has) try { releasesWeb(repo, 1).firstOrNull() } catch (e: GhError) { if (e.code == 404) null else throw e } else try {
         relFrom(JSONObject(call("$API/repos/$OWNER/$repo/releases/latest", auth = Token.has)), false).firstOrNull()
     } catch (e: GhError) { if (e.code == 404) null else throw e }
 
     /** Herkese açık depodaki bütün sürümler (beta/deneysel "pre-release" dahil), yeniden eskiye. */
-    fun releases(repo: String): List<Rel> = try {
+    fun releases(repo: String): List<Rel> = if (!Token.has) try { releasesWeb(repo) } catch (e: GhError) { if (e.code == 404) emptyList() else throw e } else try {
         val arr = JSONArray(call("$API/repos/$OWNER/$repo/releases?per_page=40", auth = Token.has))
         (0 until arr.length()).map { arr.getJSONObject(it) }.filter { !it.optBoolean("draft") }.flatMap { relFrom(it, false).take(1) }
             .sortedWith { a, b -> cmpVer(b.version, a.version) }
