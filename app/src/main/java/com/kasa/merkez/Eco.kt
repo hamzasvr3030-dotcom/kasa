@@ -169,6 +169,16 @@ class EcoProvider : ContentProvider() {
             "health" -> { Eco.healthOk(caller!!, extras?.getString("ver")); Bundle().apply { putBoolean("ok", true) } }
             "theme" -> Bundle().apply { putBoolean("on", s.ecoTheme); putString("mode", s.ecoMode); putLong("accent", s.ecoAccent) }
             "lock" -> Bundle().apply { putBoolean("on", s.kimlik) }
+            "profile" -> Bundle().apply { putString("name", s.userName.trim()) }
+            // Uygulamalar güncellemeyi GitHub yerine Kasa'ya sorar: istek sınırı tek yerden harcanır.
+            "latest" -> Bundle().apply {
+                val l = Sync.latest(caller!!)
+                putBoolean("known", Store.remote(caller) != null)
+                if (l != null) {
+                    putString("version", l.version); putString("notes", l.notes); putLong("size", l.size)
+                    putString("url", if (l.private) "" else l.url)
+                }
+            }
             else -> null
         }
     }

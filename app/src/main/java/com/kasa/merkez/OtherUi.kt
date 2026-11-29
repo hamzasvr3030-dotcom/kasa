@@ -347,7 +347,14 @@ fun SettingsScreen() {
     var busy by remember { mutableStateOf(false) }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 40.dp)) {
         ScreenTitle("Kasa 2.0", "Ayarlar")
-        Label("GitHub kasası", modifier = Modifier.padding(bottom = 8.dp))
+        Label("Sen", modifier = Modifier.padding(bottom = 8.dp))
+        Card(Modifier.fillMaxWidth()) {
+            var nm by remember { mutableStateOf(s.userName) }
+            Text("Adın bütün uygulamalarda görünür (Rota, Nüsha, Seyir, İz, Kadraj, Çevir Bak).", style = T.Small, color = K.Muted)
+            OutlinedTextField(nm, { v -> nm = v.take(24); Store.settings { it.copy(userName = nm.trim()) } }, Modifier.fillMaxWidth().padding(top = 8.dp),
+                placeholder = { Text("Adın") }, singleLine = true)
+        }
+        Label("GitHub kasası", modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
         Card(Modifier.fillMaxWidth()) {
             if (Token.has) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

@@ -81,6 +81,7 @@ data class Settings(
     val keepBackups: Int = 7,
     val crashIssues: Boolean = true,
     val reduceMotion: Boolean = false,
+    val userName: String = "",
 )
 
 /** Bir uygulamanın en son bilinen uzak durumu (önbellek). */

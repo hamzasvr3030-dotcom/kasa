@@ -59,7 +59,7 @@ fun AppsScreen() {
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp)) {
             item {
                 Row(Modifier.padding(top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Label("Kasa", K.Accent); Text("Ekosistem", style = T.H) }
+                    Column(Modifier.weight(1f)) { Label(Store.s.userName.trim().takeIf { it.isNotEmpty() }?.let { "Merhaba, $it" } ?: "Kasa", K.Accent); Text("Ekosistem", style = T.H) }
                     IconButton(onClick = { scope.launch { runCatching { Sync.run(ctx) }.onFailure { Ui.msg = it.message }; Ui.tick++ } }, enabled = !Jobs.syncing) {
                         if (Jobs.syncing) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = K.Accent) else Icon(Icons.Rounded.Refresh, "Şimdi denetle", tint = K.Muted)
                     }
