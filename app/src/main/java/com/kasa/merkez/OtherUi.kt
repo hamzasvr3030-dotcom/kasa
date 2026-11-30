@@ -197,6 +197,7 @@ fun HealthScreen() {
     val d = Store.data
     val sc = remember(t, d) { Eco.score(ctx) }
     var crash by remember { mutableStateOf<Crash?>(null) }
+    var crashApp by remember { mutableStateOf<String?>(null) }
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 40.dp)) {
         item {
             ScreenTitle("Ekosistem", "Sağlık")
@@ -236,7 +237,19 @@ fun HealthScreen() {
             Label("Çökme raporları", modifier = Modifier.padding(top = 22.dp, bottom = 8.dp))
             if (d.crashes.isEmpty()) Text("Hiç çökme yok. Kasa SDK'lı uygulamalar çöktüğünde rapor burada toplanır" + if (d.settings.crashIssues) " ve özel depoda issue olarak açılır." else ".", style = T.Small, color = K.Muted)
         }
-        items(d.crashes.take(30), key = { "c" + it.id }) { c ->
+        if (d.crashes.isNotEmpty()) item {
+            val byApp = d.crashes.groupBy { it.pkg }.toList().sortedByDescending { (_, l) -> l.sumOf { it.count } }
+            androidx.compose.foundation.layout.FlowRow(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Chip("Tümü · ${d.crashes.sumOf { it.count }}", crashApp == null) { crashApp = null }
+                byApp.forEach { (p, l) -> Chip("${Store.app(p)?.name ?: p.substringAfterLast('.')} · ${l.sumOf { it.count }}", crashApp == p) { crashApp = if (crashApp == p) null else p } }
+            }
+            crashApp?.let { p ->
+                val l = d.crashes.filter { it.pkg == p }
+                val last = l.maxOf { it.at }
+                Text("${l.size} farklı hata · son çökme ${ago(last)} · en çok: ${l.maxByOrNull { it.count }?.let { Eco.signature(it.trace) } ?: "-"}", style = T.Small, color = K.Muted, modifier = Modifier.padding(bottom = 6.dp))
+            }
+        }
+        items(d.crashes.filter { crashApp == null || it.pkg == crashApp }.take(50), key = { "c" + it.id }) { c ->
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(Sh.Card).background(K.Surface).border(1.dp, K.Line, Sh.Card).clickable { crash = c }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.BugReport, null, tint = K.Red)
                 Column(Modifier.padding(start = 10.dp).weight(1f)) {
@@ -376,9 +389,10 @@ fun SettingsScreen() {
         }
         Label("Akıllı kurulum", modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
         Card(Modifier.fillMaxWidth(), pad = 0.dp) {
-            Toggle("Gece kurulumu", "Saat ${"%02d".format(s.nightHour)}:00 · şarjda ve Wi-Fi'de, onay gerekmeyenler sessizce", s.nightInstall) { v -> Store.settings { it.copy(nightInstall = v) }; Sync.schedule(ctx) }
+            Toggle("Otomatik kurulum", "${Sync.nightLabel()} · şarjda ve Wi-Fi'de, onay gerekmeyenler sessizce", s.nightInstall) { v -> Store.settings { it.copy(nightInstall = v) }; Sync.schedule(ctx) }
             if (s.nightInstall) Row(Modifier.padding(horizontal = 14.dp).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(1, 2, 3, 4, 5).forEach { h -> Chip("%02d:00".format(h), s.nightHour == h) { Store.settings { it.copy(nightHour = h) }; Sync.schedule(ctx) } }
+                Chip("Hemen", s.nightHour == 0) { Store.settings { it.copy(nightHour = 0) }; Sync.schedule(ctx) }
+                listOf(1, 2, 3, 4).forEach { h -> Chip("%02d:00".format(h), s.nightHour == h) { Store.settings { it.copy(nightHour = h) }; Sync.schedule(ctx) } }
             }
             Toggle("Biyometrik kurulum onayı", "Kurma, düşürme ve silme parmak izi ister", s.bioConfirm) { v -> Store.settings { it.copy(bioConfirm = v) } }
             Toggle("Açılış testi", "Kurulumdan sonra uygulamanın sorunsuz açıldığı denetlenir", s.healthTest) { v -> Store.settings { it.copy(healthTest = v) } }

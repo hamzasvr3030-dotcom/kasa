@@ -80,7 +80,7 @@ fun AppsScreen() {
                         Row(Modifier.height(50.dp).clip(Sh.Card).background(if (night) K.Accent.copy(alpha = 0.16f) else K.Surface).border(1.dp, if (night) K.Accent else K.Line, Sh.Card)
                             .clickable { Store.settings { it.copy(nightInstall = !night) }; Sync.schedule(ctx) }.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.Bedtime, null, tint = if (night) K.Accent else K.Muted, modifier = Modifier.size(18.dp))
-                            Text(" Gece ${"%02d".format(d.settings.nightHour)}:00", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = if (night) K.Accent else K.Ink)
+                            Text(" " + Sync.nightLabel(), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = if (night) K.Accent else K.Ink)
                         }
                     }
                     if (!Token.has) Text("Özel kasa bağlı değil → Ayarlar", style = T.Small, color = K.Warn, modifier = Modifier.padding(top = 10.dp).clickable { Ui.tab = 4 })

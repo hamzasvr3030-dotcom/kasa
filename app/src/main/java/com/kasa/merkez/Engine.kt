@@ -325,7 +325,7 @@ object Sync {
         val key = ups.joinToString { "${it.pkg}:${latest(it.pkg)?.version}" }
         if (ups.isEmpty() || key in Store.data.notified) return
         Store.update { it.copy(notified = (it.notified + key).takeLast(30)) }
-        Notif.post(ctx, 1, "${ups.size} güncelleme hazır · ${mb(pendingBytes(ctx))}", ups.joinToString { "${it.name} ${latest(it.pkg)?.version}" } + if (Store.s.nightInstall) "\nGece ${"%02d".format(Store.s.nightHour)}:00'te şarjda ve Wi-Fi'de kurulacak" else "")
+        Notif.post(ctx, 1, "${ups.size} güncelleme hazır · ${mb(pendingBytes(ctx))}", ups.joinToString { "${it.name} ${latest(it.pkg)?.version}" } + if (Store.s.nightInstall) "\n${nightLabel()} şarjda ve Wi-Fi'de kurulacak" else "")
     }
 
     /** Arka plan işleri: 3 saatte bir eşitleme, gece kurulumu, veri yedekleri. */
@@ -346,9 +346,13 @@ object Sync {
         return c.timeInMillis
     }
 
-    fun scheduleNight(ctx: Context) {
+    /** nightHour = 0: saat beklemeden, telefon şarja takılı ve Wi-Fi'deyken (en geç ~30 dk içinde). */
+    fun nightLabel() = if (Store.s.nightHour == 0) "Şarj + Wi-Fi olunca" else "Gece ${"%02d".format(Store.s.nightHour)}:00'te"
+
+    fun scheduleNight(ctx: Context, after: Boolean = false) {
+        val delay = if (Store.s.nightHour == 0) (if (after) 30 * 60_000L else 0L) else nextNight() - now()
         WorkManager.getInstance(ctx).enqueueUniqueWork("night", ExistingWorkPolicy.REPLACE,
-            OneTimeWorkRequestBuilder<NightWorker>().setInitialDelay(nextNight() - now(), TimeUnit.MILLISECONDS)
+            OneTimeWorkRequestBuilder<NightWorker>().setInitialDelay(delay, TimeUnit.MILLISECONDS)
                 .setConstraints(Constraints.Builder().setRequiresCharging(true).setRequiredNetworkType(NetworkType.UNMETERED).build()).build())
     }
 
@@ -363,7 +367,7 @@ object Sync {
             val e = install(ctx, a, r, silent = true)
             if (e == null) done += "${a.name} ${r.version}" else need += a.name
         }
-        if (done.isNotEmpty()) { Store.log("Gece kurulumu: ${done.joinToString()}"); Notif.post(ctx, 2, "Gece ${done.size} güncelleme kuruldu", done.joinToString()) }
+        if (done.isNotEmpty()) { Store.log("Otomatik kurulum: ${done.joinToString()}"); Notif.post(ctx, 2, "${done.size} güncelleme kendiliğinden kuruldu", done.joinToString()) }
         if (need.isNotEmpty()) Notif.post(ctx, 3, "${need.size} güncelleme onayını bekliyor", need.joinToString() + " — dokun ve kur")
     }
 }
@@ -376,7 +380,7 @@ class SyncWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
 class NightWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
     override suspend fun doWork(): Result {
         Store.init(applicationContext)
-        try { Sync.nightInstall(applicationContext) } finally { if (Store.s.nightInstall) Sync.scheduleNight(applicationContext) }
+        try { Sync.nightInstall(applicationContext) } finally { if (Store.s.nightInstall) Sync.scheduleNight(applicationContext, after = true) }
         return Result.success()
     }
 }
