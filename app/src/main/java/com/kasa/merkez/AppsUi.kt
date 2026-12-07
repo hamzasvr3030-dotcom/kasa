@@ -282,6 +282,8 @@ fun AppDetail(a: AppDef) {
             }
             if (top != null && (iv == null || newer(top.version, iv))) GlowButton("${top.version}'${if (top.version.last().isDigit() && top.version.last() in "13450") "i" else "ı"} ${if (iv == null) "yükle" else "kur"} · ${mb(top.size)}", Modifier.fillMaxWidth().padding(top = 16.dp), icon = { Icon(Icons.Rounded.Download, null) }) { startInstall(ctx, a, top) }
             else if (iv != null) Card(Modifier.fillMaxWidth().padding(top = 16.dp), pad = 12.dp) { Text("✓ $iv yüklü · bu kanalda en yeni", color = K.Accent, fontWeight = FontWeight.SemiBold) }
+            if (top != null && (iv == null || newer(top.version, iv))) ChangesCard(rels, iv, top)
+            if (iv != null) StorageCard(a.pkg)
 
             Label("Sürüm kanalı", modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
