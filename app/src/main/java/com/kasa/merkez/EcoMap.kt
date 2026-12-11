@@ -181,3 +181,52 @@ fun ChangesCard(rels: List<Rel>, installed: String?, top: Rel) {
         if (list.size > 5) Text("+${list.size - 5} eski sürüm daha", style = T.Small, color = K.Muted, modifier = Modifier.padding(top = 6.dp))
     }
 }
+
+// ============================ Köprü sunucusu (Claude) ============================
+/** Herkese açık /health: sunucu ve veritabanı ayakta mı, son yedek, uygulamaların son eşitlemesi (veri içermez). */
+object KopruHealth {
+    const val URL = "https://kopru.hamzasvr3030.workers.dev/health"
+    val NAMES = mapOf("iz" to "İz", "rota" to "Rota", "defter" to "Açık Defter", "nusha" to "Nüsha", "seyir" to "Seyir", "kadraj" to "Kadraj")
+    data class H(val ok: Boolean, val ms: Long, val backup: String?, val apps: List<Triple<String, Long, Boolean>>, val error: String?)
+
+    suspend fun check(): H = withContext(Dispatchers.IO) {
+        val t0 = System.currentTimeMillis()
+        runCatching {
+            val c = java.net.URL(URL).openConnection() as java.net.HttpURLConnection
+            c.connectTimeout = 10_000; c.readTimeout = 15_000
+            val code = c.responseCode
+            val o = org.json.JSONObject(c.inputStream.bufferedReader().use { it.readText() }); c.disconnect()
+            val a = o.optJSONObject("apps") ?: org.json.JSONObject()
+            val apps = a.keys().asSequence().map { k -> val x = a.getJSONObject(k); Triple(k, x.optLong("lastOk"), x.optBoolean("error")) }.sortedBy { it.first }.toList()
+            H(code == 200 && o.optBoolean("ok"), System.currentTimeMillis() - t0, o.optString("lastBackup").takeIf { it.isNotBlank() && it != "null" }, apps, null)
+        }.getOrElse { H(false, System.currentTimeMillis() - t0, null, emptyList(), it.javaClass.simpleName + (it.message?.let { m -> ": " + m.take(60) } ?: "")) }
+    }
+}
+
+@Composable
+fun KopruSection() {
+    val t = Ui.tick
+    var h by remember { mutableStateOf<KopruHealth.H?>(null) }
+    LaunchedEffect(t) { h = KopruHealth.check() }
+    Label("Köprü · Claude sunucusu", modifier = Modifier.padding(top = 22.dp, bottom = 8.dp))
+    Card(Modifier.fillMaxWidth(), pad = 12.dp) {
+        val x = h
+        if (x == null) { Text("Denetleniyor…", style = T.Small, color = K.Muted); return@Card }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Dot(if (x.ok) K.Accent else K.Red, 10.dp)
+            Text(if (x.ok) "Çalışıyor · ${x.ms} ms" else "Ulaşılamıyor${x.error?.let { " · $it" } ?: ""}", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.padding(start = 10.dp))
+        }
+        Text("Son yedek: ${x.backup ?: "henüz yok"}", style = T.Small, color = K.Muted, modifier = Modifier.padding(top = 6.dp))
+        val now = System.currentTimeMillis()
+        x.apps.forEach { (k, last, err) ->
+            val age = if (last > 0) now - last else Long.MAX_VALUE
+            val c = when { err -> K.Red; age > 2 * 86_400_000L -> K.Warn; else -> K.Accent }
+            Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Dot(c, 8.dp)
+                Text("${KopruHealth.NAMES[k] ?: k} · " + (if (last > 0) "son eşitleme ${ago(last)}" else "hiç eşitlenmedi") + (if (err) " · son denemede hata" else ""),
+                    style = T.Small, color = if (err) K.Red else K.Muted, modifier = Modifier.padding(start = 8.dp))
+            }
+        }
+        if (x.ok && x.apps.isEmpty()) Text("Henüz hiçbir uygulama durum bildirmedi (yeni sürümleri kurunca görünür).", style = T.Small, color = K.Muted, modifier = Modifier.padding(top = 6.dp))
+    }
+}

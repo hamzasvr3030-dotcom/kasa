@@ -259,7 +259,7 @@ fun HealthScreen() {
                 Text(if (c.issue > 0) "#${c.issue}" else ago(c.at), style = T.Small, color = if (c.issue > 0) K.Accent else K.Muted)
             }
         }
-        item { EcoMapSection(); StorageSummary() }
+        item { EcoMapSection(); KopruSection(); StorageSummary() }
         item {
             Label("GitHub Actions", modifier = Modifier.padding(top = 22.dp, bottom = 8.dp))
             if (d.builds.isEmpty()) Text("Depolarda henüz derleme iş akışı çalışmadı.", style = T.Small, color = K.Muted)
