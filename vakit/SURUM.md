@@ -1,0 +1,9 @@
+- İlk sürüm
+- Diyanet vakitleri, 81 il ve ilçeleri, internetsiz hesap
+- 114 sure, Arapça ve meal, ayet ayet dinleme
+- 712 sahih ve hasen hadis, dualar, Esmaül Hüsna
+- Günün sayfası, namaz, sünnet ve kaza takibi
+- Ramazan sayacı, sahur ve iftar bildirimi, oruç takibi
+- Kıble pusulası, tesbih, arama, kaydetme
+- Derste ve sınavda sessiz bildirim
+- Dört widget

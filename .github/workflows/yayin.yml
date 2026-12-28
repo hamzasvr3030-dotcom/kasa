@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths-ignore: ["vakit/**"]
 permissions:
   contents: write
 concurrency: yayin

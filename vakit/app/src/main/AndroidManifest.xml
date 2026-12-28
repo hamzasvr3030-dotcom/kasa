@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
+    <queries><package android:name="com.kasa.merkez" /></queries>
+
+    <application android:name=".VakitApp" android:allowBackup="false" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="Vakit" android:supportsRtl="false" android:theme="@style/Theme.Vakit">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity>
+        <receiver android:name=".AlarmAlici" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".VakitWidget" android:exported="false" android:label="Vakit · Kalan süre">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_vakit_info" />
+        </receiver>
+        <receiver android:name=".HadisWidget" android:exported="false" android:label="Vakit · Günün hadisi">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_hadis_info" />
+        </receiver>
+        <receiver android:name=".TesbihWidget" android:exported="false" android:label="Vakit · Tesbih">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_tesbih_info" />
+        </receiver>
+        <receiver android:name=".BugunWidget" android:exported="false" android:label="Vakit · Bugün">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_bugun_info" />
+        </receiver>
+        <!-- Kasa SDK -->
+        <activity android:name="kasa.sdk.HealthActivity" android:exported="true" android:theme="@style/Theme.Vakit.Saydam" android:excludeFromRecents="true" android:noHistory="true" />
+        <provider android:name="kasa.sdk.KasaBridge" android:authorities="${applicationId}.kasa" android:exported="true" />
+    </application>
+</manifest>

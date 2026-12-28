@@ -33,9 +33,14 @@ class KasaApp : Application() {
 
 fun now() = System.currentTimeMillis()
 
+/** Sürüm etiketi bu uygulamaya mı ait? Bir depoda birden çok uygulama olabilir: v1.2 ve vakit-v1.2. */
+fun etiketli(tag: String, on: String) = tag.startsWith(on) && tag.getOrNull(on.length)?.isDigit() == true
+/** Kasa'nın eski sürümleri karıştırmasın diye ikinci uygulamaların dosyası .paket uzantılıdır; içi aynı APK. */
+fun uzanti(on: String) = if (on == "v") ".apk" else ".paket"
+
 /** Kasa'nın tanıdığı uygulama. repo == null → yalnızca kasadaki yedekten. */
 @Serializable
-data class AppDef(val pkg: String, val name: String, val repo: String? = null, val color: Long = 0xFF34D399, val desc: String = "", val custom: Boolean = false, val group: String = "Araçlar")
+data class AppDef(val pkg: String, val name: String, val repo: String? = null, val color: Long = 0xFF34D399, val desc: String = "", val custom: Boolean = false, val group: String = "Araçlar", val etiket: String = "v")
 
 val GROUPS = listOf("Verimlilik", "Medya", "Araçlar")
 
@@ -46,6 +51,7 @@ val CATALOG = listOf(
     AppDef("com.nusha.okuyucu", "Nüsha", "nusha", 0xFF4F46E5, "PDF okuyucu ve çalışma stüdyosu", group = "Verimlilik"),
     AppDef("com.acikdefter.app", "Açık Defter", "acik-defter", 0xFF2F4B8F, "Haftalık planlayıcı", group = "Verimlilik"),
     AppDef("com.rota.app", "Rota", "rota", 0xFFFF7A45, "Planla · takip et · başar", group = "Verimlilik"),
+    AppDef("com.vakit.app", "Vakit", "kasa", 0xFFF0C75E, "Namaz vakitleri, Kur'an, hadis ve dua", group = "Verimlilik", etiket = "vakit-v"),
     AppDef("com.seyir.ekran", "Seyir", "seyir", 0xFF38BDF8, "Ekran süresi ve kontrol", group = "Araçlar"),
     AppDef("com.hamza.cevirbak2", "Çevir Bak 2", "cevir-bak", 0xFF4ADE80, "Ekranı yerinde çevir", group = "Araçlar"),
     AppDef("com.hamza.cevirbak", "Çevir Bak", null, 0xFFEC4899, "Ekran çevirisi · 1.5 yedeği", group = "Araçlar"),

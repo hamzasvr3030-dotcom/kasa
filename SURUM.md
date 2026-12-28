@@ -1,1 +1,2 @@
-- Yeni logo
+- Vakit eklendi: namaz vakitleri, Kur'an, hadis, dua ve Ramazan. Buradan kurulur ve güncellenir
+- Bir depoda birden çok uygulama tanınır

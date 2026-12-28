@@ -153,7 +153,7 @@ object Sync {
                 for (a in Store.apps()) {
                     var rem = Remote(a.pkg, checked = now())
                     try {
-                        val all = a.repo?.let { GitHub.releases(it) } ?: emptyList()
+                        val all = a.repo?.let { GitHub.releases(it, a.etiket) } ?: emptyList()
                         val pub = all.firstOrNull { !it.pre }
                         var list = if (vault) GitHub.vaultList(owner(), Store.s.repo, a.pkg) else emptyList()
                         rem = rem.copy(pub = pub, all = all, vault = list)
@@ -184,7 +184,7 @@ object Sync {
                     Store.putRemote(rem)
                 }
                 // derleme durumu (GitHub Actions)
-                val runs = Store.apps().mapNotNull { a -> a.repo?.let { r -> runCatching { GitHub.lastRun(r) }.getOrNull() } }
+                val runs = Store.apps().mapNotNull { it.repo }.distinct().mapNotNull { r -> runCatching { GitHub.lastRun(r) }.getOrNull() }
                 Store.update { it.copy(builds = runs) }
                 if (vault) {
                     runCatching { GitHub.vaultUsage(owner(), Store.s.repo) }.onSuccess { (b, _) -> Store.update { it.copy(vaultBytes = b) } }
