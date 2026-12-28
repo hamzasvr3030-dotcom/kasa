@@ -1,9 +1,5 @@
-- İlk sürüm
-- Diyanet vakitleri, 81 il ve ilçeleri, internetsiz hesap
-- 114 sure, Arapça ve meal, ayet ayet dinleme
-- 712 sahih ve hasen hadis, dualar, Esmaül Hüsna
-- Günün sayfası, namaz, sünnet ve kaza takibi
-- Ramazan sayacı, sahur ve iftar bildirimi, oruç takibi
-- Kıble pusulası, tesbih, arama, kaydetme
-- Derste ve sınavda sessiz bildirim
-- Dört widget
+- Yeni widget: Günün vakitleri. Tek satır, 5 sütun
+- Altı vaktin saati yan yana, sıradaki vakit altın renkli
+- Sıradaki vakte geri sayım; vakit girince kendiliğinden sonrakine geçer
+- Yatsıdan sonra yarının vakitleri görünür
+- Vakitlere dokununca sonraki günler açılır, yedi güne kadar

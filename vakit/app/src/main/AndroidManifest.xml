@@ -21,6 +21,10 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+        <receiver android:name=".SeritWidget" android:exported="false" android:label="Vakit · Günün vakitleri">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_serit_info" />
+        </receiver>
         <receiver android:name=".VakitWidget" android:exported="false" android:label="Vakit · Kalan süre">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_vakit_info" />
