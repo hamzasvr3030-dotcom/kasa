@@ -53,7 +53,7 @@ val CATALOG = listOf(
     AppDef("com.rota.app", "Rota", "rota", 0xFFFF7A45, "Okul, günlük, bütçe ve odak", group = "Verimlilik"),
     AppDef("com.vakit.app", "Vakit", "kasa", 0xFFF0C75E, "Namaz vakitleri, Kur'an, hadis ve dua", group = "Verimlilik", etiket = "vakit-v"),
     AppDef("com.seyir.ekran", "Seyir", "seyir", 0xFF38BDF8, "Ekran süresi ve kontrol", group = "Araçlar"),
-    AppDef("com.hamza.cevirbak2", "Çevir Bak 2", "cevir-bak", 0xFF4ADE80, "Ekranı yerinde çevir", group = "Araçlar"),
+    AppDef("com.hamza.cevirbak2", "Dilmaç", "cevir-bak", 0xFF4ADE80, "Ekran çevirisi ve İngilizce", group = "Araçlar"),
     AppDef("com.hamza.cevirbak", "Çevir Bak", null, 0xFFEC4899, "Ekran çevirisi · 1.5 yedeği", group = "Araçlar"),
 )
 

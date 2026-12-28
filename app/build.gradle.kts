@@ -12,8 +12,8 @@ android {
         applicationId = "com.kasa.merkez"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "3.0.0"
+        versionCode = 13
+        versionName = "3.0.1"
     }
 
     buildTypes {

@@ -364,7 +364,7 @@ fun SettingsScreen() {
         Label("Sen", modifier = Modifier.padding(bottom = 8.dp))
         Card(Modifier.fillMaxWidth()) {
             var nm by remember { mutableStateOf(s.userName) }
-            Text("Adın bütün uygulamalarda görünür (Rota, Nüsha, Kadraj, Çevir Bak).", style = T.Small, color = K.Muted)
+            Text("Adın bütün uygulamalarda görünür (Rota, Nüsha, Kadraj, Dilmaç, Vakit).", style = T.Small, color = K.Muted)
             OutlinedTextField(nm, { v -> nm = v.take(24); Store.settings { it.copy(userName = nm.trim()) } }, Modifier.fillMaxWidth().padding(top = 8.dp),
                 placeholder = { Text("Adın") }, singleLine = true)
         }
