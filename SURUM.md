@@ -1,2 +1,7 @@
-- Vakit eklendi: namaz vakitleri, Kur'an, hadis, dua ve Ramazan. Buradan kurulur ve güncellenir
-- Bir depoda birden çok uygulama tanınır
+- Baştan yeni arayüz: çelik çekmeceler, dönen kasa çarkı, dört sekme
+- Çoklu seçim: güncellenecekleri çekmeceden seç, uzun basınca yedekle ya da listeden çıkar
+- Güncelleme kadranı: indirme, imza, kurulum ve açılış testi tek ekranda
+- Köprü ve uygulamaların sağlık haritası
+- Yedekler güne göre listelenir, tek dokunuşla geri yüklenir, topluca silinir
+- Çöp kutusu, açılış animasyonu ve iki yeni widget
+- Ekran değişince güncellemenin yarıda kalması engellendi

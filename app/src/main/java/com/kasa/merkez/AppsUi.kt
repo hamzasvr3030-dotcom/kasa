@@ -40,113 +40,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-// ============================ 01 Uygulamalar — ana ekran ============================
-@Composable
-fun AppsScreen() {
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val t = Ui.tick
-    val d = Store.data
-    val apps = Store.apps()
-    val states = remember(t, d.remote, d.settings) { apps.associate { it.pkg to Sync.state(ctx, it.pkg) } }
-    val ups = apps.filter { states[it.pkg] == AppState.UPDATE }
-    val installed = apps.count { states[it.pkg] == AppState.CURRENT || states[it.pkg] == AppState.UPDATE }
-    val current = apps.count { states[it.pkg] == AppState.CURRENT }
-    var add by remember { mutableStateOf(false) }
-    val shown = when (Ui.group) { "Tümü" -> apps; "Güncelleme" -> ups; else -> apps.filter { Store.group(it) == Ui.group } }
-
-    Box(Modifier.fillMaxSize()) {
-        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp)) {
-            item {
-                Row(Modifier.padding(top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Label(Store.s.userName.trim().takeIf { it.isNotEmpty() }?.let { "Merhaba, $it" } ?: "Kasa", K.Accent); Text("Ekosistem", style = T.H) }
-                    IconButton(onClick = { scope.launch { runCatching { Sync.run(ctx) }.onFailure { Ui.msg = it.message }; Ui.tick++ } }, enabled = !Jobs.syncing) {
-                        if (Jobs.syncing) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = K.Accent) else Icon(Icons.Rounded.Refresh, "Şimdi denetle", tint = K.Muted)
-                    }
-                }
-                // Kahraman kart
-                Hero(Modifier.fillMaxWidth()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Label(if (ups.isEmpty()) "Güncel" else "Hazır", K.Accent)
-                            Text(if (ups.isEmpty()) "Her şey güncel" else "${ups.size} güncelleme", style = T.H, fontSize = 30.sp)
-                            Text(if (ups.isEmpty()) "Son eşitleme ${ago(d.lastSync)}" else "Toplam ${mb(Sync.pendingBytes(ctx))}" + if (d.settings.nightInstall) " · şarjda + Wi-Fi'de kurulacak" else "", style = T.Small, color = K.Muted, modifier = Modifier.padding(top = 4.dp))
-                        }
-                        Ring(if (installed == 0) 0f else current.toFloat() / installed, 76.dp, 9.dp) { Text("$current/$installed", fontFamily = InterDisplay, fontWeight = FontWeight.Black, fontSize = 17.sp) }
-                    }
-                    Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        GlowButton(if (Ui.updatingAll) "Kuruluyor…" else "Tümünü güncelle", Modifier.weight(1f), enabled = ups.isNotEmpty() && !Ui.updatingAll, icon = { Icon(Icons.Rounded.SystemUpdate, null) }) { scope.launch { updateAll(ctx) } }
-                        val night = d.settings.nightInstall
-                        Row(Modifier.height(50.dp).clip(Sh.Card).background(if (night) K.Accent.copy(alpha = 0.16f) else K.Surface).border(1.dp, if (night) K.Accent else K.Line, Sh.Card)
-                            .clickable { Store.settings { it.copy(nightInstall = !night) }; Sync.schedule(ctx) }.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Bedtime, null, tint = if (night) K.Accent else K.Muted, modifier = Modifier.size(18.dp))
-                            Text(" " + Sync.nightLabel(), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = if (night) K.Accent else K.Ink)
-                        }
-                    }
-                    if (!Token.has) Text("Özel kasa bağlı değil → Ayarlar", style = T.Small, color = K.Warn, modifier = Modifier.padding(top = 10.dp).clickable { Ui.tab = 4 })
-                }
-                // Grup çipleri
-                Row(Modifier.padding(top = 16.dp, bottom = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Chip("Tümü", Ui.group == "Tümü", apps.size) { Ui.group = "Tümü" }
-                    Chip("Güncelleme", Ui.group == "Güncelleme", ups.size) { Ui.group = "Güncelleme" }
-                    GROUPS.forEach { g -> Chip(g, Ui.group == g, apps.count { Store.group(it) == g }) { Ui.group = g } }
-                    Chip(if (Ui.reorder) "Bitti" else "Sırala", Ui.reorder) { Ui.reorder = !Ui.reorder; Ui.group = "Tümü" }
-                }
-            }
-            if (Ui.reorder) item { ReorderList(apps) }
-            else items(shown, key = { it.pkg }) { a -> AppRow(a, states[a.pkg] ?: AppState.UNAVAILABLE) }
-            item {
-                val n = d.remote.sumOf { it.vault.size }
-                Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Lock, null, tint = K.Muted, modifier = Modifier.size(13.dp))
-                    Text(" ${d.settings.repo} · $n sürüm · son eşitleme ${if (d.lastSync == 0L) "—" else hm(d.lastSync)}", style = T.Small, color = K.Muted)
-                }
-            }
-        }
-        // Yüzen eylem düğmesi: yalnızca "yeni ekle"
-        Box(Modifier.align(Alignment.BottomEnd).padding(18.dp).size(56.dp).clip(Sh.Big).background(K.Glow).clickable { add = true }, contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Add, "Uygulama ekle", tint = K.Bg, modifier = Modifier.size(28.dp))
-        }
-    }
-    if (add) AddDialog { add = false }
-}
-
-@Composable
-fun AppRow(a: AppDef, st: AppState) {
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val iv = remember(a.pkg, Ui.tick) { Installed.version(ctx, a.pkg) }
-    val l = Sync.latest(a.pkg)
-    val job = Jobs.status[a.pkg]; val prog = Jobs.progress[a.pkg]
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(Sh.Card).background(K.Surface).border(1.dp, K.Line, Sh.Card).clickable { Ui.detail = a.pkg }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        AppGlyph(a, 44.dp, Ui.tick)
-        Column(Modifier.padding(start = 12.dp).weight(1f)) {
-            Line1(a.name, weight = FontWeight.SemiBold, size = 16.sp)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                when (st) {
-                    AppState.UPDATE -> { Text(iv ?: "", style = T.Small, color = K.Muted); Text("  →  ", style = T.Small, color = K.Muted); Text(l?.version ?: "", style = T.Small, color = K.Accent, fontWeight = FontWeight.Bold) }
-                    AppState.CURRENT -> Text("$iv · güncel", style = T.Small, color = K.Muted)
-                    AppState.BACKUP_ONLY -> Text("${iv ?: l?.version} · yalnızca yedek", style = T.Small, color = K.Muted)
-                    AppState.NOT_INSTALLED -> Text("${l?.version} · ${mb(l?.size ?: 0)} · yüklü değil", style = T.Small, color = K.Muted)
-                    AppState.UNAVAILABLE -> Text("Henüz yayın ya da yedek yok", style = T.Small, color = K.Muted)
-                }
-                if (Store.channel(a.pkg) != Channel.STABLE) { Spacer(Modifier.width(6.dp)); Badge(Store.channel(a.pkg).label, K.Cyan) }
-            }
-            Store.remote(a.pkg)?.error?.let { Line1("⚠ $it", T.Small, K.Red) }
-        }
-        // Satır sağında tek bir durum
-        if (job != null) Column(horizontalAlignment = Alignment.End) { Text(job, style = T.Small, color = K.Accent); prog?.let { LinearProgressIndicator(progress = { it }, Modifier.width(72.dp).padding(top = 4.dp), color = K.Accent, trackColor = K.Line) } }
-        else when (st) {
-            AppState.UPDATE, AppState.NOT_INSTALLED -> Box(Modifier.clip(Sh.Card).background(K.Glow).clickable { startInstall(ctx, a, l!!) }.padding(horizontal = 14.dp, vertical = 8.dp)) {
-                Text(if (st == AppState.UPDATE) "Güncelle" else "Yükle", fontWeight = FontWeight.Bold, color = K.Bg, fontSize = 14.sp)
-            }
-            AppState.CURRENT -> Box(Modifier.size(30.dp).clip(CircleShape).background(K.Accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Check, "Güncel", tint = K.Accent, modifier = Modifier.size(18.dp)) }
-            AppState.BACKUP_ONLY -> Icon(Icons.Rounded.CloudDone, "Yalnızca yedek", tint = K.Cyan)
-            else -> {}
-        }
-    }
-}
-
 /** Sürükle-bırak sıralama ve grup değiştirme. */
 @Composable
 fun ReorderList(apps: List<AppDef>) {
@@ -155,18 +48,12 @@ fun ReorderList(apps: List<AppDef>) {
     var dy by remember { mutableFloatStateOf(0f) }
     val rowPx = with(LocalDensity.current) { 64.dp.toPx() }
     Column {
-        Text("Tutamaçtan sürükleyerek sırala; gruba dokunarak grubunu değiştir.", style = T.Small, color = K.Muted, modifier = Modifier.padding(vertical = 6.dp))
         list.forEach { a ->
             val me = dragging == a.pkg
             Row(Modifier.fillMaxWidth().height(64.dp).zIndex(if (me) 1f else 0f).graphicsLayer { translationY = if (me) dy else 0f; scaleX = if (me) 1.02f else 1f; scaleY = if (me) 1.02f else 1f }
                 .padding(vertical = 3.dp).clip(Sh.Card).background(if (me) K.Surface2 else K.Surface).border(1.dp, if (me) K.Accent else K.Line, Sh.Card).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 AppGlyph(a, 36.dp)
                 Text(a.name, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 12.dp).weight(1f))
-                val g = Store.group(a)
-                Badge(g, K.Accent).let { }
-                Text(g, style = T.Small, color = K.Accent, modifier = Modifier.clip(Sh.Chip).clickable {
-                    val nx = GROUPS[(GROUPS.indexOf(g) + 1) % GROUPS.size]; Store.settings { it.copy(groupOf = it.groupOf + (a.pkg to nx)) }
-                }.padding(8.dp))
                 Icon(Icons.Rounded.DragIndicator, "Sürükle", tint = K.Muted, modifier = Modifier.size(28.dp).pointerInput(a.pkg) {
                     detectDragGestures(onDragStart = { dragging = a.pkg; dy = 0f }, onDragEnd = {
                         dragging = null; dy = 0f; Store.settings { s -> s.copy(order = list.map { it.pkg }) }
@@ -182,72 +69,11 @@ fun ReorderList(apps: List<AppDef>) {
     }
 }
 
-/** Kurulum akışını alt sayfada başlatır (biyometrik onay sayfada istenir). */
-fun startInstall(ctx: android.content.Context, a: AppDef, r: Rel) { Flows.current = Flow(a, r, Installed.version(ctx, a.pkg)) }
-
-// ============================ 04 Güvenli kurulum akışı (alt sayfa) ============================
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun InstallSheet(f: Flow) {
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var started by remember(f) { mutableStateOf(Ui.updatingAll) }
-    fun go() { started = true; scope.launch { Sync.install(ctx, f.app, f.rel, f); Ui.tick++ } }
-    LaunchedEffect(f) { if (!Store.s.bioConfirm && !started) go() }
-    ModalBottomSheet(onDismissRequest = { if (f.done || !started) Flows.current = null }, containerColor = K.Surface, shape = Sh.Sheet, scrimColor = Color.Black.copy(alpha = 0.6f)) {
-        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AppGlyph(f.app, 48.dp)
-                Column(Modifier.padding(start = 12.dp)) {
-                    Text("${f.app.name} ${f.rel.version} ${if (f.done) (if (f.error == null) "kuruldu" else "kurulamadı") else "kuruluyor"}", style = T.Title, fontSize = 18.sp)
-                    Text(if (f.from != null) "${f.from}'den ${if (newer(f.rel.version, f.from)) "yükseltme" else "geçiş"} · verilerin korunur" else "Yeni kurulum · ${mb(f.rel.size)}", style = T.Small, color = K.Muted)
-                }
-            }
-            Spacer(Modifier.height(16.dp))
-            f.steps.forEachIndexed { i, s ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-                        when (s.state) {
-                            StepState.OK -> Box(Modifier.size(26.dp).clip(CircleShape).background(K.Accent), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Check, null, tint = K.Bg, modifier = Modifier.size(16.dp)) }
-                            StepState.RUN -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp, color = K.Cyan)
-                            StepState.FAIL -> Box(Modifier.size(26.dp).clip(CircleShape).background(K.Red), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Close, null, tint = K.Bg, modifier = Modifier.size(16.dp)) }
-                            StepState.SKIP -> Box(Modifier.size(26.dp).clip(CircleShape).border(1.5.dp, K.Muted, CircleShape), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Remove, null, tint = K.Muted, modifier = Modifier.size(14.dp)) }
-                            StepState.WAIT -> Box(Modifier.size(22.dp).clip(CircleShape).border(1.5.dp, K.Line, CircleShape))
-                        }
-                    }
-                    Column(Modifier.padding(start = 12.dp).weight(1f)) {
-                        Text(listOf("İndirildi", "SHA-256 doğrulandı", "İmza eşleşiyor", "Kuruluyor", "Açılış testi")[i].let { if (s.state == StepState.WAIT || s.state == StepState.RUN) s.title else it }, fontWeight = FontWeight.SemiBold,
-                            color = if (s.state == StepState.WAIT) K.Muted else K.Ink)
-                        if (s.detail.isNotBlank()) Text(s.detail, style = T.Small, color = if (s.state == StepState.FAIL) K.Red else K.Muted, fontFamily = if (i == 1) FontFamily.Monospace else null)
-                    }
-                    if (s.state == StepState.RUN && i == 0) Text("%${(f.progress * 100).toInt()}", fontWeight = FontWeight.Bold, color = K.Cyan)
-                }
-            }
-            f.log.forEach { Text("• $it", style = T.Small, color = K.Muted) }
-            Spacer(Modifier.height(14.dp))
-            when {
-                !started -> GlowButton(if (Store.s.bioConfirm && Auth.available(ctx)) "Parmak izinle onayla" else "Kur", Modifier.fillMaxWidth(), icon = { Icon(Icons.Rounded.Fingerprint, null) }) {
-                    confirmThen("${f.app.name} ${f.rel.version} kur") { go() }
-                }
-                f.done && f.error != null && f.rollback != null && !f.rolledBack -> GlowButton("${f.rollback}'e dön", Modifier.fillMaxWidth()) {
-                    confirmThen("${f.app.name} ${f.rollback} sürümüne dön") { scope.launch { Rollback.restore(ctx, f.app, f.rollback!!, f)?.let { Ui.msg = it }; Ui.tick++ } }
-                }
-                f.done -> GhostButton("Kapat", Modifier.fillMaxWidth()) { Flows.current = null }
-            }
-            if (!started) Text("Kurulumlar biyometrik onay ister (ayarlanabilir)", style = T.Small, color = K.Muted, modifier = Modifier.padding(top = 8.dp).align(Alignment.CenterHorizontally))
-            if (f.from != null) Row(Modifier.padding(top = 10.dp).align(Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Shield, null, tint = K.Accent, modifier = Modifier.size(14.dp))
-                Text(if (f.rolledBack) " ${f.from} sürümüne geri dönüldü" else " Sorun çıkarsa ${f.from}'e tek dokunuşla dönülür", style = T.Small, color = K.Accent)
-            }
-        }
-    }
-}
-
 // ============================ 02 Uygulama ayrıntısı ve sürüm çizelgesi ============================
 @Composable
 fun AppDetail(a: AppDef) {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val scope = Is
     val t = Ui.tick
     val rem = Store.remote(a.pkg)
     val iv = remember(a.pkg, t) { Installed.version(ctx, a.pkg) }
@@ -318,7 +144,7 @@ fun AppDetail(a: AppDef) {
         }
         item {
             // Akıllı kurulum özeti
-            Card(Modifier.fillMaxWidth().padding(top = 14.dp), accent = K.Accent) {
+            Card(Modifier.fillMaxWidth().padding(top = 14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Rounded.AutoAwesome, null, tint = K.Accent); Text("  Akıllı kurulum", fontWeight = FontWeight.Bold) }
                 val s = Store.s
                 Text(listOfNotNull(if (s.nightInstall) "Wi-Fi" else null, if (s.nightInstall) "Şarj" else null, if (s.healthTest) "Açılış testi" else null, if (s.autoRollback) "Sorun olursa otomatik geri dön" else null).joinToString(" · ").ifBlank { "Kapalı — Ayarlar'dan aç" },

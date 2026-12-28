@@ -45,17 +45,20 @@ data class AppDef(val pkg: String, val name: String, val repo: String? = null, v
 val GROUPS = listOf("Verimlilik", "Medya", "Araçlar")
 
 val CATALOG = listOf(
-    AppDef("com.kasa.merkez", "Kasa", "kasa", 0xFF34D399, "Uygulamalarının özel bulut kasası", group = "Araçlar"),
+    AppDef("com.kasa.merkez", "Kasa", "kasa", 0xFF34D399, "Güncelleme ve yedek merkezi", group = "Araçlar"),
     AppDef("com.iz.gunluk", "İz", "iz-gunluk", 0xFFF7955F, "Kişisel günlük", group = "Verimlilik"),
     AppDef("com.perde.oynatici", "Kadraj", "perde", 0xFFA78BFA, "Video ve müzik oynatıcı", group = "Medya"),
-    AppDef("com.nusha.okuyucu", "Nüsha", "nusha", 0xFF4F46E5, "PDF okuyucu ve çalışma stüdyosu", group = "Verimlilik"),
+    AppDef("com.nusha.okuyucu", "Nüsha", "nusha", 0xFF4F46E5, "Ders notları, tekrar ve sınav", group = "Verimlilik"),
     AppDef("com.acikdefter.app", "Açık Defter", "acik-defter", 0xFF2F4B8F, "Haftalık planlayıcı", group = "Verimlilik"),
-    AppDef("com.rota.app", "Rota", "rota", 0xFFFF7A45, "Planla · takip et · başar", group = "Verimlilik"),
+    AppDef("com.rota.app", "Rota", "rota", 0xFFFF7A45, "Okul, günlük, bütçe ve odak", group = "Verimlilik"),
     AppDef("com.vakit.app", "Vakit", "kasa", 0xFFF0C75E, "Namaz vakitleri, Kur'an, hadis ve dua", group = "Verimlilik", etiket = "vakit-v"),
     AppDef("com.seyir.ekran", "Seyir", "seyir", 0xFF38BDF8, "Ekran süresi ve kontrol", group = "Araçlar"),
     AppDef("com.hamza.cevirbak2", "Çevir Bak 2", "cevir-bak", 0xFF4ADE80, "Ekranı yerinde çevir", group = "Araçlar"),
     AppDef("com.hamza.cevirbak", "Çevir Bak", null, 0xFFEC4899, "Ekran çevirisi · 1.5 yedeği", group = "Araçlar"),
 )
+
+/** Rota içine taşınan ya da yerini yenisi alan uygulamalar: yalnızca telefonda duruyorsa görünür. */
+val EMEKLI = setOf("com.iz.gunluk", "com.acikdefter.app", "com.seyir.ekran", "com.hamza.cevirbak")
 
 /** Sürüm kanalları. */
 enum class Channel(val label: String) { STABLE("Kararlı"), BETA("Beta"), EXP("Deneysel") }
@@ -152,7 +155,7 @@ object Store {
 
     /** Kullanıcının sürükle-bırak sırasıyla uygulamalar. */
     fun apps(): List<AppDef> {
-        val all = (CATALOG + data.custom).filter { it.pkg !in data.hidden }.distinctBy { it.pkg }
+        val all = (CATALOG + data.custom).filter { it.pkg !in data.hidden && (it.pkg !in EMEKLI || Installed.version(ctx, it.pkg) != null) }.distinctBy { it.pkg }
         val ord = data.settings.order
         return all.sortedBy { a -> ord.indexOf(a.pkg).let { if (it < 0) 1000 + all.indexOf(a) else it } }
     }

@@ -54,7 +54,7 @@ fun ScreenTitle(label: String, title: String, trailing: @Composable () -> Unit =
 @Composable
 fun VaultScreen() {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val scope = Is
     val d = Store.data
     var pass by remember { mutableStateOf(false) }
     var move by remember { mutableStateOf(false) }
@@ -64,7 +64,7 @@ fun VaultScreen() {
 
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 40.dp)) {
         item {
-            ScreenTitle("Özel depo", "Kasa")
+            ScreenTitle("Özel depo ve yedek takvimi", "Veri kasası")
             // Depo kullanım göstergesi
             Hero(Modifier.fillMaxWidth()) {
                 Label("${Sync.owner()}/${d.settings.repo}", K.Accent)
@@ -78,7 +78,7 @@ fun VaultScreen() {
                 }
                 val n = d.remote.sumOf { it.vault.size }
                 Text("$n APK sürümü · ${d.backups.size} şifreli veri yedeği · uygulama başına en yeni 4 sürüm tutulur", style = T.Small, color = K.Muted, modifier = Modifier.padding(top = 8.dp))
-                if (!Token.has) Text("Kasa bağlı değil → Ayarlar'dan GitHub anahtarını ekle", color = K.Warn, style = T.Small, modifier = Modifier.padding(top = 8.dp).clickable { Ui.tab = 4 })
+                if (!Token.has) Text("Kasa bağlı değil → Ayarlar'dan GitHub anahtarını ekle", color = K.Warn, style = T.Small, modifier = Modifier.padding(top = 8.dp).clickable { Ui.alt = "ayrinti" })
             }
             // Veri kasası
             Label("Uygulama verisi yedeği", modifier = Modifier.padding(top = 22.dp, bottom = 8.dp))
@@ -115,7 +115,7 @@ fun VaultScreen() {
                 }
                 if (bridge) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf("off" to "Kapalı", "daily" to "Günlük", "weekly" to "Haftalık").forEach { (k, l) ->
-                        Text(l, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (plan == k) K.Bg else K.Muted,
+                        Text(l, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (plan == k) Color.White else K.Muted,
                             modifier = Modifier.clip(Sh.Chip).background(if (plan == k) K.Accent else K.Surface2).clickable {
                                 Store.settings { it.copy(backupPlan = it.backupPlan + (a.pkg to k)) }; Sync.schedule(ctx)
                             }.padding(horizontal = 8.dp, vertical = 5.dp))
@@ -192,7 +192,7 @@ fun PasswordDialog(create: Boolean, dismiss: () -> Unit, done: (CharArray) -> Un
 @Composable
 fun HealthScreen() {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val scope = Is
     val t = Ui.tick
     val d = Store.data
     val sc = remember(t, d) { Eco.score(ctx) }
@@ -200,7 +200,7 @@ fun HealthScreen() {
     var crashApp by remember { mutableStateOf<String?>(null) }
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 40.dp)) {
         item {
-            ScreenTitle("Ekosistem", "Sağlık")
+            ScreenTitle("Çökme, izin, derleme", "Sağlık ayrıntısı")
             Hero(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Ring(sc.value / 100f, 104.dp, 11.dp, color = if (sc.value >= 80) K.Glow else androidx.compose.ui.graphics.Brush.linearGradient(listOf(K.Warn, K.Red))) {
@@ -355,16 +355,16 @@ fun LogScreen() {
 @Composable
 fun SettingsScreen() {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val scope = Is
     val s = Store.s
     var tok by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 40.dp)) {
-        ScreenTitle("Kasa 2.0", "Ayarlar")
+        ScreenTitle("Bütün ayarlar", "Ayrıntılar")
         Label("Sen", modifier = Modifier.padding(bottom = 8.dp))
         Card(Modifier.fillMaxWidth()) {
             var nm by remember { mutableStateOf(s.userName) }
-            Text("Adın bütün uygulamalarda görünür (Rota, Nüsha, Seyir, İz, Kadraj, Çevir Bak).", style = T.Small, color = K.Muted)
+            Text("Adın bütün uygulamalarda görünür (Rota, Nüsha, Kadraj, Çevir Bak).", style = T.Small, color = K.Muted)
             OutlinedTextField(nm, { v -> nm = v.take(24); Store.settings { it.copy(userName = nm.trim()) } }, Modifier.fillMaxWidth().padding(top = 8.dp),
                 placeholder = { Text("Adın") }, singleLine = true)
         }

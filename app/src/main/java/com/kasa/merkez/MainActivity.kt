@@ -35,6 +35,10 @@ import kotlinx.coroutines.launch
 object Ui {
     var tick by mutableIntStateOf(0)
     var tab by mutableIntStateOf(0)
+    /** Açık alt sayfa: ayar, ayrinti, gunluk, kasa, saglik, sirala, cop. */
+    var alt by mutableStateOf<String?>(null)
+    var sira by mutableIntStateOf(0)
+    var toplam by mutableIntStateOf(0)
     var detail by mutableStateOf<String?>(null)
     var msg by mutableStateOf<String?>(null)
     var group by mutableStateOf("Tümü")
@@ -47,28 +51,13 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Ui.act = this
-        enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        enableEdgeToEdge(SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         Store.init(this)
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         Sync.schedule(this)
         handle(intent)
         setContent {
-            KasaTheme {
-                Box(Modifier.fillMaxSize().background(K.Bg)) {
-                    Scaffold(containerColor = K.Bg, bottomBar = { BottomNav() }) { pad ->
-                        Box(Modifier.padding(pad).statusBarsPadding()) {
-                            val reduce = Store.s.reduceMotion
-                            AnimatedContent(Ui.detail to Ui.tab, transitionSpec = { if (reduce) fadeIn(tween(0)) togetherWith fadeOut(tween(0)) else fadeIn(tween(220)) togetherWith fadeOut(tween(220)) }, label = "nav") { (d, t) ->
-                                if (d != null) Store.app(d)?.let { AppDetail(it) } ?: run { Ui.detail = null }
-                                else when (t) { 0 -> AppsScreen(); 1 -> VaultScreen(); 2 -> HealthScreen(); 3 -> LogScreen(); else -> SettingsScreen() }
-                            }
-                        }
-                    }
-                    Flows.current?.let { InstallSheet(it) }
-                    Ui.msg?.let { m -> AlertDialog(onDismissRequest = { Ui.msg = null }, containerColor = K.Surface, text = { Text(m) }, confirmButton = { TextButton(onClick = { Ui.msg = null }) { Text("Tamam", color = K.Accent) } }) }
-                }
-                BackHandler(Ui.detail != null) { Ui.detail = null }
-            }
+            KasaTheme { Kok() }
         }
     }
 
@@ -79,7 +68,8 @@ class MainActivity : FragmentActivity() {
         i ?: return
         i.getStringExtra("pkg")?.let { p -> Ui.tab = 0; if (Store.apps().any { it.pkg == p }) Ui.detail = p }
         when (i.action) {
-            Widgets.UPDATE_ALL -> lifecycleScope.launch { updateAll(this@MainActivity) }
+            "com.kasa.merkez.SAGLIK" -> { Ui.detail = null; Ui.alt = null; Ui.tab = 2 }
+            Widgets.UPDATE_ALL -> Is.launch { updateAll(this@MainActivity) }
             "com.kasa.merkez.CHECK" -> lifecycleScope.launch { runCatching { Sync.run(this@MainActivity) }; Ui.tick++ }
         }
     }
@@ -90,47 +80,33 @@ class MainActivity : FragmentActivity() {
     }
 }
 
+/** Ekran değişince iptal olmaması gereken işler (kurulum, yedek, geri yükleme). */
+val Is = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
+
 /** Biyometrik onay (ayarlanabilir) → işlem. */
-fun confirmThen(title: String, action: () -> Unit) {
+fun confirmThen(title: String, vazgec: () -> Unit = {}, action: () -> Unit) {
     if (!Store.s.bioConfirm) { action(); return }
-    Auth.prompt(Ui.act, title, "Kurma, düşürme ve silme işlemleri onay ister", action)
+    Auth.prompt(Ui.act, title, "Kurma, düşürme ve silme işlemleri onay ister", action, vazgec)
 }
 
 /** Bekleyen bütün güncellemeleri sırayla kurar; Kasa kendisi en sonda. */
-suspend fun updateAll(ctx: android.content.Context) {
+suspend fun updateAll(ctx: android.content.Context, secili: Set<String>? = null) {
     if (Ui.updatingAll) return
-    val ups = Sync.pending(ctx).sortedBy { it.pkg == ctx.packageName }
+    val ups = Sync.pending(ctx).filter { secili == null || it.pkg in secili }.sortedBy { it.pkg == ctx.packageName }
     if (ups.isEmpty()) return
-    Ui.updatingAll = true
+    Ui.updatingAll = true; Ui.tab = 1; Ui.alt = null; Ui.detail = null; Ui.toplam = ups.size; Ui.sira = 0
     val go = kotlinx.coroutines.CompletableDeferred<Boolean>()
-    confirmThen("${ups.size} güncellemeyi kur") { go.complete(true) }
+    confirmThen("${ups.size} güncellemeyi kur", { go.complete(false) }) { go.complete(true) }
     if (Store.s.bioConfirm && !Auth.available(ctx)) go.complete(true)
-    kotlinx.coroutines.withTimeoutOrNull(120_000) { go.await() } ?: run { Ui.updatingAll = false; return }
+    kotlinx.coroutines.withTimeoutOrNull(120_000) { go.await() }.let { if (it != true) { Ui.updatingAll = false; return } }
     val errs = mutableListOf<String>()
-    for (a in ups) {
+    try { for (a in ups) {
         val r = Sync.latest(a.pkg) ?: continue
+        Ui.sira++
         val f = Flow(a, r, Installed.version(ctx, a.pkg)); Flows.current = f
         Sync.install(ctx, a, r, f)?.let { errs += "${a.name}: $it" }
         Ui.tick++
-    }
-    Ui.updatingAll = false
+    } } finally { Ui.updatingAll = false }
     if (errs.isNotEmpty()) Ui.msg = errs.joinToString("\n\n")
 }
 
-@Composable
-fun BottomNav() {
-    val items = listOf(Triple("Uygulamalar", Icons.Rounded.Apps, 0), Triple("Kasa", Icons.Rounded.Inventory2, 1), Triple("Sağlık", Icons.Rounded.MonitorHeart, 2), Triple("Günlük", Icons.Rounded.Timeline, 3), Triple("Ayarlar", Icons.Rounded.Tune, 4))
-    Row(Modifier.fillMaxWidth().background(K.Surface).border(1.dp, K.Line).navigationBarsPadding().padding(horizontal = 6.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceAround) {
-        items.forEach { (l, ic, i) -> NavItem(l, ic, Ui.tab == i && Ui.detail == null) { Ui.tab = i; Ui.detail = null } }
-    }
-}
-
-@Composable
-fun RowScope.NavItem(label: String, icon: ImageVector, sel: Boolean, onClick: () -> Unit) {
-    Column(Modifier.weight(1f).clip(Sh.Card).clickable(onClick = onClick).padding(vertical = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.clip(Sh.Card).background(if (sel) K.Accent.copy(alpha = 0.18f) else androidx.compose.ui.graphics.Color.Transparent).padding(horizontal = 16.dp, vertical = 4.dp)) {
-            Icon(icon, label, tint = if (sel) K.Accent else K.Muted, modifier = Modifier.size(22.dp))
-        }
-        Text(label, fontSize = 11.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, color = if (sel) K.Accent else K.Muted, modifier = Modifier.padding(top = 2.dp))
-    }
-}

@@ -189,7 +189,12 @@ object KopruHealth {
     val NAMES = mapOf("iz" to "İz", "rota" to "Rota", "defter" to "Açık Defter", "nusha" to "Nüsha", "seyir" to "Seyir", "kadraj" to "Kadraj")
     data class H(val ok: Boolean, val ms: Long, val backup: String?, val apps: List<Triple<String, Long, Boolean>>, val error: String?)
 
-    suspend fun check(): H = withContext(Dispatchers.IO) {
+    /** Son denetimin sonucu; durum widget'ı ağa çıkmadan bunu gösterir. */
+    fun son(ctx: android.content.Context): Boolean? = ctx.getSharedPreferences("kopru", 0).let { if (it.contains("ok")) it.getBoolean("ok", false) else null }
+
+    suspend fun check(): H = bak().also { runCatching { Store.ctx.getSharedPreferences("kopru", 0).edit().putBoolean("ok", it.ok).apply() } }
+
+    private suspend fun bak(): H = withContext(Dispatchers.IO) {
         val t0 = System.currentTimeMillis()
         runCatching {
             val c = java.net.URL(URL).openConnection() as java.net.HttpURLConnection

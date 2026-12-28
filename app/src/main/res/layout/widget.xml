@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/w_bg" android:orientation="horizontal" android:gravity="center_vertical" android:padding="14dp">
-    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="KASA" android:textColor="#FF34D399" android:textSize="11sp" android:letterSpacing="0.12" android:textStyle="bold" />
-        <TextView android:id="@+id/w_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFE9FFF6" android:textSize="18sp" android:textStyle="bold" android:maxLines="1" />
-        <TextView android:id="@+id/w_sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FF8FB5A6" android:textSize="12sp" android:maxLines="2" android:ellipsize="end" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_bg" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="18dp" android:paddingEnd="14dp" android:paddingTop="8dp" android:paddingBottom="8dp">
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical">
+        <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="bottom" android:textColor="#FF1B252D" android:fontFamily="sans-serif-condensed" android:textStyle="bold" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="32sp" />
+        <TextView android:id="@+id/w_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FF1B252D" android:textSize="15sp" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/w_btn" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_marginTop="8dp" android:background="@drawable/w_btn" android:gravity="center" android:paddingStart="12dp" android:paddingEnd="12dp" android:textColor="#FF1B252D" android:textSize="15sp" android:textStyle="bold" android:maxLines="1" />
     </LinearLayout>
-    <TextView android:id="@+id/w_btn" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_marginStart="10dp" android:background="@drawable/w_btn"
-        android:gravity="center" android:paddingStart="16dp" android:paddingEnd="16dp" android:textColor="#FF06100D" android:textSize="14sp" android:textStyle="bold" />
+    <ImageView android:layout_width="84dp" android:layout_height="84dp" android:layout_marginStart="10dp" android:src="@drawable/w_cark" android:contentDescription="Kasa" />
 </LinearLayout>

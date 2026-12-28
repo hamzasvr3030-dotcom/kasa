@@ -25,6 +25,10 @@ class KasaWidget : AppWidgetProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) { Store.init(ctx); Widgets.render(ctx, mgr, ids) }
 }
 
+class DurumWidget : AppWidgetProvider() {
+    override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) { Store.init(ctx); mgr.updateAppWidget(ids, Widgets.durum(ctx)) }
+}
+
 object Widgets {
     const val UPDATE_ALL = "com.kasa.merkez.UPDATE_ALL"
 
@@ -32,19 +36,43 @@ object Widgets {
         val mgr = AppWidgetManager.getInstance(ctx)
         val ids = mgr.getAppWidgetIds(ComponentName(ctx, KasaWidget::class.java))
         if (ids.isNotEmpty()) render(ctx, mgr, ids)
+        val di = mgr.getAppWidgetIds(ComponentName(ctx, DurumWidget::class.java))
+        if (di.isNotEmpty()) mgr.updateAppWidget(di, durum(ctx))
         if (Build.VERSION.SDK_INT >= 24) runCatching { TileService.requestListeningState(ctx, ComponentName(ctx, KasaTile::class.java)) }
     }
 
-    fun render(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
+    fun render(ctx: Context, mgr: AppWidgetManager, ids: IntArray) = mgr.updateAppWidget(ids, guncel(ctx))
+
+    private fun ac(ctx: Context, no: Int, eylem: String?) = PendingIntent.getActivity(ctx, no, Intent(ctx, MainActivity::class.java).setAction(eylem).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
+
+    fun guncel(ctx: Context): RemoteViews {
         val ups = Sync.pending(ctx)
         val v = RemoteViews(ctx.packageName, R.layout.widget)
-        v.setTextViewText(R.id.w_title, if (ups.isEmpty()) "Her şey güncel" else "${ups.size} güncelleme hazır")
-        v.setTextViewText(R.id.w_sub, if (ups.isEmpty()) "Son kontrol ${ago(Store.data.lastSync)}" else "${ups.joinToString { it.name }} · ${mb(Sync.pendingBytes(ctx))}")
-        v.setTextViewText(R.id.w_btn, if (ups.isEmpty()) "Denetle" else "Güncelle")
-        val open = PendingIntent.getActivity(ctx, 1, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
-        val act = PendingIntent.getActivity(ctx, 2, Intent(ctx, MainActivity::class.java).setAction(if (ups.isEmpty()) "com.kasa.merkez.CHECK" else UPDATE_ALL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
-        v.setOnClickPendingIntent(R.id.w_root, open); v.setOnClickPendingIntent(R.id.w_btn, act)
-        mgr.updateAppWidget(ids, v)
+        v.setTextViewText(R.id.w_title, if (ups.isEmpty()) "Her şey güncel" else "${ups.size} güncelleme")
+        v.setTextViewText(R.id.w_sub, if (ups.isEmpty()) "Son denetim ${ago(Store.data.lastSync)}" else ups.joinToString { it.name })
+        v.setTextViewText(R.id.w_btn, if (ups.isEmpty()) "Şimdi denetle" else if (ups.size == 1) "Güncelle" else "Hepsini güncelle")
+        v.setOnClickPendingIntent(R.id.w_root, ac(ctx, 1, null)); v.setOnClickPendingIntent(R.id.w_btn, ac(ctx, 2, if (ups.isEmpty()) "com.kasa.merkez.CHECK" else UPDATE_ALL))
+        return v
+    }
+
+    /** Beş uygulama ve Köprü: yeşil sorunsuz, kehribar güncelleme ya da eşitleme bekliyor, kırmızı çökme. */
+    fun durum(ctx: Context): RemoteViews {
+        val v = RemoteViews(ctx.packageName, R.layout.widget_durum)
+        val hafta = now() - 7 * 86_400_000L; var not: String? = null
+        val l = Store.apps().filter { it.pkg != ctx.packageName && it.pkg !in EMEKLI && Installed.version(ctx, it.pkg) != null }.take(5).map { a ->
+            val cok = Store.data.crashes.any { it.pkg == a.pkg && it.at > hafta }; val gun = Sync.state(ctx, a.pkg) == AppState.UPDATE
+            if (cok) not = "${a.name} çöktü, dokun ve bak" else if (gun && not == null) not = "${a.name} için güncelleme var"
+            a.name to if (cok) 0xFFFF8A7A.toInt() else if (gun) 0xFFFFB547.toInt() else 0xFF5FD3A0.toInt()
+        }.toMutableList()
+        val k = KopruHealth.son(ctx); if (k == false && not == null) not = "Köprü yanıt vermedi, dokun ve bak"
+        l += "Köprü" to if (k == null) 0xFF9AA6AF.toInt() else if (k) 0xFF5FD3A0.toInt() else 0xFFFFB547.toInt()
+        listOf(R.id.d0, R.id.d1, R.id.d2, R.id.d3, R.id.d4, R.id.d5).forEachIndexed { i, id ->
+            val x = l.getOrNull(i)
+            v.setTextViewText(id, if (x == null) "" else android.text.SpannableString("\u25CF  ${x.first}").apply { setSpan(android.text.style.ForegroundColorSpan(x.second), 0, 1, 0) })
+        }
+        v.setTextViewText(R.id.d_alt, not ?: "Her şey yolunda")
+        v.setOnClickPendingIntent(R.id.d_root, ac(ctx, 3, "com.kasa.merkez.SAGLIK"))
+        return v
     }
 }
 
