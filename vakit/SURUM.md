@@ -1,4 +1,5 @@
-- Yakındaki camiler: çevrendeki camiler, yürüme süresi, ezana yetişmek için çıkış saati ve yol tarifi
-- Camide sessiz: vakit girince telefon susar, süre dolunca açılır; istersen yalnız cuma
-- Ezber: ayetin kelimeleri azar azar kapanır, üç kez dinletir, nerede kaldığını tutar
-- Dinle, uyu: seçtiğin sure son dakikada kısılıp kendiliğinden kapanır, ekran kapalıyken de çalar
+Yeni koyu tasarım
+
+- Ana ekranda büyük geri sayım, altında altı vaktin saati
+- Tüm ekranlar koyu ve sakin: tek vurgu rengi, desen ve çizimler yok
+- Widget'lar da koyu

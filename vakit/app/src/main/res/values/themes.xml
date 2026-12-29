@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="gece">#FF151D45</color>
+    <color name="gece">#FF121416</color>
     <string name="w_serit">Altı vaktin saati ve sıradakine geri sayım</string>
     <string name="w_vakit">Sıradaki vakte kalan süre ve günün vakitleri</string>
     <string name="w_hadis">Günün hadisi, kaynağıyla</string>
