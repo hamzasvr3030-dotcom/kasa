@@ -1,5 +1,4 @@
-- Yeni widget: Günün vakitleri. Tek satır, 5 sütun
-- Altı vaktin saati yan yana, sıradaki vakit altın renkli
-- Sıradaki vakte geri sayım; vakit girince kendiliğinden sonrakine geçer
-- Yatsıdan sonra yarının vakitleri görünür
-- Vakitlere dokununca sonraki günler açılır, yedi güne kadar
+- Yakındaki camiler: çevrendeki camiler, yürüme süresi, ezana yetişmek için çıkış saati ve yol tarifi
+- Camide sessiz: vakit girince telefon susar, süre dolunca açılır; istersen yalnız cuma
+- Ezber: ayetin kelimeleri azar azar kapanır, üç kez dinletir, nerede kaldığını tutar
+- Dinle, uyu: seçtiğin sure son dakikada kısılıp kendiliğinden kapanır, ekran kapalıyken de çalar
