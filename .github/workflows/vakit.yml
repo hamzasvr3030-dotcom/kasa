@@ -29,6 +29,12 @@ jobs:
           set -euo pipefail
           if [ -z "$ANAHTAR" ]; then echo "::warning::ANAHTAR gizli değeri yok, sürüm yayınlanmadı."; exit 0; fi
           S=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          # Eski sürümlerde yalnız .paket vardı; aynı dosya .apk adıyla da eklenir.
+          for t in $(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^vakit-v'); do
+            if ! gh release view "$t" --json assets --jq '.assets[].name' | grep -qx 'Vakit.apk'; then
+              rm -rf ek && mkdir ek && gh release download "$t" -p 'Vakit.paket' -D ek && cp ek/Vakit.paket Vakit.apk && gh release upload "$t" Vakit.apk
+            fi
+          done
           if gh release view "vakit-v$S" >/dev/null 2>&1; then echo "Vakit $S zaten yayında."; exit 0; fi
           mkdir -p ~/.android && echo "$ANAHTAR" | base64 -d > ~/.android/debug.keystore
           ./gradlew --no-daemon assembleRelease
@@ -38,5 +44,5 @@ jobs:
           mkdir -p eski && gh release download -p '*.apk' -D eski
           if [ "$(imza Vakit.apk)" != "$(imza "$(ls eski/*.apk | head -1)")" ]; then echo "::error::İmza eski sürümle aynı değil, yayınlanmadı."; exit 1; fi
           { cat SURUM.md; echo; echo "SHA-256: $(sha256sum Vakit.apk | cut -d' ' -f1)"; } > notlar.md
-          cp Vakit.apk Vakit.paket
-          gh release create "vakit-v$S" Vakit.paket --target "$GITHUB_SHA" --title "Vakit $S" --latest=false --notes-file notlar.md
+          cp Vakit.apk Vakit.paket   # Kasa 3.1.0 ve öncesi bu adı arar
+          gh release create "vakit-v$S" Vakit.apk Vakit.paket --target "$GITHUB_SHA" --title "Vakit $S" --latest=false --notes-file notlar.md

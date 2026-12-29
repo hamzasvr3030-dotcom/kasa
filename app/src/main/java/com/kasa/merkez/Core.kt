@@ -35,8 +35,10 @@ fun now() = System.currentTimeMillis()
 
 /** Sürüm etiketi bu uygulamaya mı ait? Bir depoda birden çok uygulama olabilir: v1.2 ve vakit-v1.2. */
 fun etiketli(tag: String, on: String) = tag.startsWith(on) && tag.getOrNull(on.length)?.isDigit() == true
-/** Kasa'nın eski sürümleri karıştırmasın diye ikinci uygulamaların dosyası .paket uzantılıdır; içi aynı APK. */
-fun uzanti(on: String) = if (on == "v") ".apk" else ".paket"
+/** Kurulacak dosya: .apk. Vakit'in ilk sürümlerinde aynı APK .paket adıyla duruyordu, o da tanınır. */
+fun kurulumDosyasi(ad: String) = ad.endsWith(".apk") || ad.endsWith(".paket")
+/** İnen dosya eksik mi? Yalnız sunucunun bildirdiği uzunluğa bakılır; sayfadan okunan boyut yuvarlanmıştır. */
+fun yarimKaldi(inen: Long, sunucu: Long) = inen == 0L || sunucu > 0 && inen != sunucu
 
 /** Kasa'nın tanıdığı uygulama. repo == null → yalnızca kasadaki yedekten. */
 @Serializable

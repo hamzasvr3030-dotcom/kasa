@@ -1,3 +1,2 @@
-- Güvenli bölme: kimlik, belge ve sertifikaların parmak iziyle açılan şifreli bölümde durur. Fotoğrafını çek ya da telefondan ekle, silinenler 30 gün bekler
-- Güvenli bölmenin şifreli yedeğini dosya olarak alabilirsin
-- Yeni telefona geç: eski telefondaki kodu okut, uygulamalar, veriler ve ayarlar doğrudan geçer. İnternet ve hesap gerekmez
+- GitHub anahtarı bağlı değilken çıkan "İndirme yarım kaldı" hatası düzeldi
+- Vakit artık APK olarak iner

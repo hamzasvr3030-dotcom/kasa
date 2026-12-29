@@ -12,4 +12,6 @@ class VersionTest {
 
 class EtiketTest {
     @org.junit.Test fun ayrilir() { org.junit.Assert.assertTrue(etiketli("v2.4.0", "v")); org.junit.Assert.assertFalse(etiketli("vakit-v1.0.0", "v")); org.junit.Assert.assertTrue(etiketli("vakit-v1.0.0", "vakit-v")); org.junit.Assert.assertFalse(etiketli("v2.4.0", "vakit-v")) }
+    @org.junit.Test fun kurulumDosyasi() { org.junit.Assert.assertTrue(kurulumDosyasi("Vakit.apk")); org.junit.Assert.assertTrue(kurulumDosyasi("Vakit.paket")); org.junit.Assert.assertFalse(kurulumDosyasi("notlar.md")) }
+    @org.junit.Test fun yarimKalma() { org.junit.Assert.assertFalse(yarimKaldi(14_184_520, 14_184_520)); org.junit.Assert.assertFalse(yarimKaldi(14_184_520, -1)); org.junit.Assert.assertTrue(yarimKaldi(9_000, 14_184_520)); org.junit.Assert.assertTrue(yarimKaldi(0, -1)) }
 }

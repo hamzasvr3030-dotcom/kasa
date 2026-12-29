@@ -73,17 +73,17 @@ object GitHub {
         }
     }
 
-    private fun relFrom(o: JSONObject, private: Boolean, ext: String = ".apk", on: String = "v"): List<Rel> {
+    private fun relFrom(o: JSONObject, private: Boolean, on: String = "v"): List<Rel> {
         val a = o.getJSONArray("assets"); val out = ArrayList<Rel>()
         for (i in 0 until a.length()) {
             val x = a.getJSONObject(i); val n = x.getString("name")
-            if (!n.endsWith(ext)) continue
-            val ver = if (private) n.removeSuffix(ext).substringAfterLast("_") else o.getString("tag_name").removePrefix(on)
+            if (!kurulumDosyasi(n)) continue
+            val ver = if (private) n.substringBeforeLast('.').substringAfterLast("_") else o.getString("tag_name").removePrefix(on)
             out += Rel(ver, if (private) x.getString("url") else x.getString("browser_download_url"),
                 x.optLong("size"), o.optString("body"), x.getLong("id"), private, (if (private) x.optString("updated_at") else o.optString("published_at")).take(10),
                 pre = o.optBoolean("prerelease"), tag = o.optString("tag_name"), digest = x.optString("digest").removePrefix("sha256:"))
         }
-        return out
+        return out.sortedByDescending { it.url.endsWith(".apk") }
     }
 
     // ---------- API'siz yol: GitHub web sayfaları istek sınırına tabi değil ----------
@@ -122,7 +122,7 @@ object GitHub {
             val date = Regex("<updated>([^<]+)</updated>").find(e)?.groupValues?.get(1)?.take(10) ?: ""
             val notes = Regex("<content type=\"html\">(.*?)</content>", RegexOption.DOT_MATCHES_ALL).find(e)?.groupValues?.get(1)?.let { htmlToNotes(it) } ?: ""
             val assets = runCatching { web("https://github.com/$OWNER/$repo/releases/expanded_assets/${URLEncoder.encode(tag, "UTF-8")}") }.getOrNull() ?: continue
-            val am = Regex("href=\"(/$OWNER/$repo/releases/download/[^\"]+?\\${uzanti(on)})\"").find(assets) ?: continue
+            val am = Regex("href=\"(/$OWNER/$repo/releases/download/[^\"]+?\\.(apk|paket))\"").findAll(assets).let { l -> l.firstOrNull { it.groupValues[2] == "apk" } ?: l.firstOrNull() } ?: continue
             val after = assets.substring(am.range.last, (am.range.last + 1500).coerceAtMost(assets.length))
             out += Rel(tag.removePrefix(on), "https://github.com" + am.groupValues[1], sizeOf(after), notes, 0, false, date,
                 tag = tag, digest = Regex("SHA-256:\\s*([0-9a-fA-F]{64})").find(notes)?.groupValues?.get(1)?.lowercase() ?: "")
@@ -133,7 +133,7 @@ object GitHub {
     /** Herkese açık depodaki bütün sürümler (beta/deneysel "pre-release" dahil), yeniden eskiye. */
     fun releases(repo: String, on: String = "v"): List<Rel> = if (!Token.has) try { releasesWeb(repo, on) } catch (e: GhError) { if (e.code == 404) emptyList() else throw e } else try {
         val arr = JSONArray(call("$API/repos/$OWNER/$repo/releases?per_page=40", auth = Token.has))
-        (0 until arr.length()).map { arr.getJSONObject(it) }.filter { !it.optBoolean("draft") && etiketli(it.optString("tag_name"), on) }.flatMap { relFrom(it, false, uzanti(on), on).take(1) }
+        (0 until arr.length()).map { arr.getJSONObject(it) }.filter { !it.optBoolean("draft") && etiketli(it.optString("tag_name"), on) }.flatMap { relFrom(it, false, on).take(1) }
             .sortedWith { a, b -> cmpVer(b.version, a.version) }
     } catch (e: GhError) { if (e.code == 404) emptyList() else throw e }
 
@@ -241,7 +241,7 @@ object GitHub {
         }
         val total = c.contentLengthLong.takeIf { it > 0 } ?: r.size
         c.inputStream.use { i -> FileOutputStream(part).use { o -> val buf = ByteArray(64 * 1024); var done = 0L; while (true) { val n = i.read(buf); if (n < 0) break; o.write(buf, 0, n); done += n; if (total > 0) progress(done.toFloat() / total) } } }
-        if (r.size > 0 && part.length() != r.size) { part.delete(); throw Exception("İndirme yarım kaldı") }
+        if (yarimKaldi(part.length(), c.contentLengthLong)) { part.delete(); throw Exception("İndirme yarım kaldı") }
         dest.delete(); part.renameTo(dest)
         return dest
     }
