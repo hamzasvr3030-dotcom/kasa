@@ -115,7 +115,7 @@ fun VaultScreen() {
                 }
                 if (bridge) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf("off" to "Kapalı", "daily" to "Günlük", "weekly" to "Haftalık").forEach { (k, l) ->
-                        Text(l, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (plan == k) Color.White else K.Muted,
+                        Text(l, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (plan == k) K.OnAccent else K.Muted,
                             modifier = Modifier.clip(Sh.Chip).background(if (plan == k) K.Accent else K.Surface2).clickable {
                                 Store.settings { it.copy(backupPlan = it.backupPlan + (a.pkg to k)) }; Sync.schedule(ctx)
                             }.padding(horizontal = 8.dp, vertical = 5.dp))
@@ -288,7 +288,7 @@ fun HealthScreen() {
 fun Tile(label: String, value: String, sub: String, color: Color, modifier: Modifier) {
     Card(modifier, pad = 14.dp) {
         Label(label)
-        Text(value, fontFamily = InterDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+        Text(value, fontFamily = InterDisplay, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
         Text(sub, style = T.Small, color = color)
     }
 }

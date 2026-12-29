@@ -62,10 +62,10 @@ object Widgets {
         val l = Store.apps().filter { it.pkg != ctx.packageName && it.pkg !in EMEKLI && Installed.version(ctx, it.pkg) != null }.take(5).map { a ->
             val cok = Store.data.crashes.any { it.pkg == a.pkg && it.at > hafta }; val gun = Sync.state(ctx, a.pkg) == AppState.UPDATE
             if (cok) not = "${a.name} çöktü, dokun ve bak" else if (gun && not == null) not = "${a.name} için güncelleme var"
-            a.name to if (cok) 0xFFFF8A7A.toInt() else if (gun) 0xFFFFB547.toInt() else 0xFF5FD3A0.toInt()
+            a.name to if (cok) 0xFFE08A80.toInt() else if (gun) 0xFFD69A83.toInt() else 0xFFE6E8E9.toInt()
         }.toMutableList()
         val k = KopruHealth.son(ctx); if (k == false && not == null) not = "Köprü yanıt vermedi, dokun ve bak"
-        l += "Köprü" to if (k == null) 0xFF9AA6AF.toInt() else if (k) 0xFF5FD3A0.toInt() else 0xFFFFB547.toInt()
+        l += "Köprü" to if (k == null) 0xFF868C91.toInt() else if (k) 0xFFE6E8E9.toInt() else 0xFFD69A83.toInt()
         listOf(R.id.d0, R.id.d1, R.id.d2, R.id.d3, R.id.d4, R.id.d5).forEachIndexed { i, id ->
             val x = l.getOrNull(i)
             v.setTextViewText(id, if (x == null) "" else android.text.SpannableString("\u25CF  ${x.first}").apply { setSpan(android.text.style.ForegroundColorSpan(x.second), 0, 1, 0) })

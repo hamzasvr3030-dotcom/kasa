@@ -6,7 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -27,7 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -36,31 +34,29 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 
-/** Kasa 3.0 paleti: çelik çekmece, lacivert kapak, kehribar kulp. */
+/** Gece tasarımı: kömür zemin, tek soluk çelik rengi. Ink yazı, Kehribar vurgu, OnAccent vurgulu düğmenin yazısıdır. */
 object K {
-    val Bg = Color(0xFFC4CCD2); val Surface = Color(0xFFEEF1F3); val Surface2 = Color(0xFFDDE3E7); val Line = Color(0xFFB3BDC5)
-    val Ink = Color(0xFF1B252D); val Muted = Color(0xFF3F4E59); val Accent = Color(0xFF8A5200); val Cyan = Color(0xFF1F5F8B)
-    val Warn = Color(0xFF9A4B00); val Red = Color(0xFFB3261E); val Blue = Color(0xFF1F5F8B)
-    val Koyu = Color(0xFF20303C); val Kehribar = Color(0xFFFFB547); val Dolap = Color(0xFF8E9BA5); val Kulp = Color(0xFF9AA6AF); val Yesil = Color(0xFF1E8A5A); val YesilAcik = Color(0xFF5FD3A0); val Turuncu = Color(0xFFE08A00)
+    val Bg = Color(0xFF121416); val Surface = Color(0xFF1D2023); val Surface2 = Color(0xFF24282B); val Line = Color(0xFF2C3034)
+    val Ink = Color(0xFFE6E8E9); val Muted = Color(0xFF9BA1A5); val Accent = Color(0xFFA9BAC4); val Cyan = Accent; val OnAccent = Color(0xFF121416)
+    val Warn = Color(0xFFD69A83); val Red = Color(0xFFE08A80); val Blue = Accent
+    val Koyu = Color(0xFF2C3034); val Secili = Color(0xFF29323A); val Kehribar = Accent; val Dolap = Color(0xFF3A3F43); val Kulp = Color(0xFF3A3F43); val Yesil = Color(0xFF94BFAB); val YesilAcik = Yesil; val Turuncu = Accent
     val Glow = Brush.linearGradient(listOf(Kehribar, Kehribar))
 }
 
 /** Ortak köşe ölçeği: çip 8 · kart 14 · büyük kart 18 · alt sayfa 26. */
-object Sh { val Chip = RoundedCornerShape(8.dp); val Card = RoundedCornerShape(14.dp); val Big = RoundedCornerShape(18.dp); val Sheet = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp) }
+object Sh { val Chip = CircleShape; val Card = RoundedCornerShape(18.dp); val Big = RoundedCornerShape(18.dp); val Sheet = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp) }
 
-@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
-private fun saira(w: Int) = Font(R.font.saira, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
-val Inter = FontFamily(saira(400), saira(500), saira(600), saira(700))
-val InterDisplay = FontFamily(Font(R.font.sairacond_bold, FontWeight.Bold))
+val Inter = FontFamily(Font(R.font.hanken_light, FontWeight.Light), Font(R.font.hanken_regular, FontWeight.Normal), Font(R.font.hanken_medium, FontWeight.Medium), Font(R.font.hanken_semibold, FontWeight.SemiBold), Font(R.font.hanken_bold, FontWeight.Bold))
+val InterDisplay = Inter
 
 /** Yazı ölçeği: başlık 21 · kart başlığı 13 · gövde 10-11 · etiket 7.5 BÜYÜK HARF (pt) → telefon için sp karşılıkları. */
 object T {
-    val H = TextStyle(fontFamily = InterDisplay, fontWeight = FontWeight.ExtraBold, fontSize = 34.sp, letterSpacing = 0.sp)
+    val H = TextStyle(fontFamily = InterDisplay, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, letterSpacing = (-.5).sp)
     val Title = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
     val Body = TextStyle(fontFamily = Inter, fontSize = 16.sp, lineHeight = 22.sp)
     val Small = TextStyle(fontFamily = Inter, fontSize = 14.sp, lineHeight = 19.sp)
     val Label = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-    val Num = TextStyle(fontFamily = InterDisplay, fontWeight = FontWeight.Black, fontSize = 44.sp, letterSpacing = (-1).sp)
+    val Num = TextStyle(fontFamily = InterDisplay, fontWeight = FontWeight.Light, fontSize = 44.sp, letterSpacing = (-1).sp)
 }
 
 val Motion = tween<Float>(220, easing = FastOutSlowInEasing)
@@ -68,7 +64,7 @@ val Motion = tween<Float>(220, easing = FastOutSlowInEasing)
 @Composable
 fun KasaTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = lightColorScheme(primary = K.Accent, onPrimary = Color.White, secondary = K.Cyan, background = K.Bg, onBackground = K.Ink, surface = K.Surface, onSurface = K.Ink,
+        colorScheme = darkColorScheme(primary = K.Accent, onPrimary = K.OnAccent, secondary = K.Cyan, onSecondary = K.OnAccent, background = K.Bg, onBackground = K.Ink, surface = K.Surface, onSurface = K.Ink,
             surfaceVariant = K.Surface2, onSurfaceVariant = K.Muted, outline = K.Line, surfaceContainer = K.Surface, surfaceContainerHigh = K.Surface2, surfaceContainerHighest = K.Surface2,
             surfaceContainerLow = K.Surface, error = K.Red),
         typography = Typography().let { t -> t.copy(bodyLarge = t.bodyLarge.copy(fontFamily = Inter), bodyMedium = t.bodyMedium.copy(fontFamily = Inter), labelLarge = t.labelLarge.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold),
@@ -81,8 +77,7 @@ fun Label(text: String, color: Color = K.Muted, modifier: Modifier = Modifier) =
 
 @Composable
 fun Card(modifier: Modifier = Modifier, pad: Dp = 16.dp, accent: Color? = null, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.clip(Sh.Card).background(if (accent != null) Brush.linearGradient(listOf(accent.copy(alpha = 0.14f), K.Surface)) else Brush.linearGradient(listOf(K.Surface, K.Surface)))
-        .border(1.dp, accent?.copy(alpha = 0.35f) ?: K.Line, Sh.Card).let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(pad), content = content)
+    Column(modifier.clip(Sh.Card).background(K.Surface).let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(pad), content = content)
 }
 
 /** Kahraman kart: ekranın en önemli bilgisi; gradyan zemin, büyük rakam, tek birincil eylem. */
@@ -108,10 +103,10 @@ fun Ring(frac: Float, size: Dp, stroke: Dp = 10.dp, color: Brush = K.Glow, track
 /** Çip: seçili olan vurgu rengiyle dolar. */
 @Composable
 fun Chip(text: String, selected: Boolean, count: Int? = null, onClick: () -> Unit) {
-    Row(Modifier.clip(Sh.Chip).background(if (selected) K.Koyu else K.Surface).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
+    Row(Modifier.clip(Sh.Chip).background(if (selected) K.Accent else K.Surface).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Text(text, style = T.Small, fontWeight = FontWeight.SemiBold, color = if (selected) Color.White else K.Ink)
-        if (count != null) Text(" $count", style = T.Small, color = if (selected) K.Kehribar else K.Muted)
+        Text(text, style = T.Small, fontWeight = FontWeight.SemiBold, color = if (selected) K.OnAccent else K.Ink)
+        if (count != null) Text(" $count", style = T.Small, color = if (selected) K.OnAccent else K.Muted)
     }
 }
 
@@ -122,16 +117,16 @@ fun Badge(text: String, color: Color) {
 
 @Composable
 fun GlowButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, icon: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
-    Row(modifier.height(50.dp).clip(Sh.Card).background(if (enabled) K.Glow else Brush.linearGradient(listOf(K.Line, K.Line))).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 18.dp),
+    Row(modifier.height(50.dp).clip(CircleShape).background(if (enabled) K.Glow else Brush.linearGradient(listOf(K.Line, K.Line))).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-        CompositionLocalProvider(LocalContentColor provides K.Ink) { icon?.invoke(); if (icon != null) Spacer(Modifier.width(8.dp)) }
-        Text(text, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (enabled) K.Ink else K.Muted)
+        CompositionLocalProvider(LocalContentColor provides K.OnAccent) { icon?.invoke(); if (icon != null) Spacer(Modifier.width(8.dp)) }
+        Text(text, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (enabled) K.OnAccent else K.Muted)
     }
 }
 
 @Composable
 fun GhostButton(text: String, modifier: Modifier = Modifier, color: Color = K.Ink, onClick: () -> Unit) {
-    Box(modifier.height(44.dp).clip(Sh.Card).border(1.dp, K.Line, Sh.Card).clickable(onClick = onClick).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.height(44.dp).clip(CircleShape).background(K.Surface2).clickable(onClick = onClick).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
         Text(text, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = color)
     }
 }
@@ -142,8 +137,8 @@ fun AppGlyph(a: AppDef, size: Dp = 44.dp, tick: Int = 0) {
     val ctx = LocalContext.current
     val bmp = remember(a.pkg, tick) { runCatching { ctx.packageManager.getApplicationIcon(a.pkg).toBitmap(128, 128).asImageBitmap() }.getOrNull() }
     if (bmp != null) Image(bmp, null, Modifier.size(size).clip(RoundedCornerShape(size / 4)))
-    else Box(Modifier.size(size).clip(RoundedCornerShape(size / 4)).background(Brush.linearGradient(listOf(Color(a.color), Color(a.color).copy(alpha = 0.45f)))), contentAlignment = Alignment.Center) {
-        Text(a.name.take(1), fontFamily = InterDisplay, fontWeight = FontWeight.Black, fontSize = (size.value * 0.42f).sp, color = Color.White)
+    else Box(Modifier.size(size).clip(RoundedCornerShape(size / 4)).background(K.Surface2), contentAlignment = Alignment.Center) {
+        Text(a.name.take(1), fontFamily = InterDisplay, fontWeight = FontWeight.SemiBold, fontSize = (size.value * 0.42f).sp, color = K.Muted)
     }
 }
 
@@ -158,6 +153,6 @@ fun Line1(text: String, style: TextStyle = T.Body, color: Color = K.Ink, size: T
 fun Toggle(title: String, sub: String?, v: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable { onChange(!v) }.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) { Text(title, fontWeight = FontWeight.Medium); if (sub != null) Text(sub, style = T.Small, color = K.Muted) }
-        Switch(v, onChange, colors = SwitchDefaults.colors(checkedTrackColor = Color(0xFFB06A00), checkedThumbColor = Color.White, uncheckedTrackColor = K.Surface2, uncheckedBorderColor = K.Line))
+        Switch(v, onChange, colors = SwitchDefaults.colors(checkedTrackColor = K.Accent, checkedThumbColor = Color.White, uncheckedTrackColor = K.Surface2, uncheckedBorderColor = K.Line))
     }
 }

@@ -153,7 +153,7 @@ fun StorageSummary() {
             Row(Modifier.fillMaxWidth().clickable { Ui.detail = a.pkg }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(a.name, modifier = Modifier.width(96.dp), fontSize = 14.sp)
                 Box(Modifier.weight(1f).height(8.dp)) {
-                    Box(Modifier.fillMaxWidth((u.total.toFloat() / max).coerceIn(0.02f, 1f)).fillMaxHeight().background(androidx.compose.ui.graphics.Color(a.color), Sh.Chip))
+                    Box(Modifier.fillMaxWidth((u.total.toFloat() / max).coerceIn(0.02f, 1f)).fillMaxHeight().background(K.Accent, Sh.Chip))
                 }
                 Text(mb(u.total), style = T.Small, color = K.Muted, modifier = Modifier.padding(start = 8.dp).width(64.dp))
             }
