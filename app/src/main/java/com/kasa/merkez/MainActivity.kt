@@ -45,6 +45,7 @@ object Ui {
     var reorder by mutableStateOf(false)
     var updatingAll by mutableStateOf(false)
     lateinit var act: FragmentActivity
+    val actHazir get() = ::act.isInitialized && act.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
 }
 
 class MainActivity : FragmentActivity() {
@@ -74,8 +75,10 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun onStop() { super.onStop(); if (!isChangingConfigurations) Guvenli.arkadaKaldi() }
+
     override fun onResume() {
-        super.onResume(); Ui.tick++
+        super.onResume(); Guvenli.dondu(); Ui.tick++
         if (now() - Store.data.lastSync > 10 * 60_000L) lifecycleScope.launch { runCatching { Sync.run(this@MainActivity) }; Ui.tick++ }
     }
 }

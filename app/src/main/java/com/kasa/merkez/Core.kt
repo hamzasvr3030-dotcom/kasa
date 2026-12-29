@@ -134,7 +134,7 @@ object Store {
 
     @Synchronized fun init(c: Context) {
         if (::file.isInitialized) return
-        ctx = c.applicationContext
+        ctx = c.applicationContext; Guvenli.init(ctx)
         file = File(c.filesDir, "kasa.json")
         data = runCatching { KJson.decodeFromString(KasaData.serializer(), file.readText()) }.getOrElse { KasaData() }
     }

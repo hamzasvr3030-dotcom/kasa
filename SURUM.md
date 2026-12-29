@@ -1,1 +1,3 @@
-- Çevir Bak'ın yeni adı: Dilmaç
+- Güvenli bölme: kimlik, belge ve sertifikaların parmak iziyle açılan şifreli bölümde durur. Fotoğrafını çek ya da telefondan ekle, silinenler 30 gün bekler
+- Güvenli bölmenin şifreli yedeğini dosya olarak alabilirsin
+- Yeni telefona geç: eski telefondaki kodu okut, uygulamalar, veriler ve ayarlar doğrudan geçer. İnternet ve hesap gerekmez
