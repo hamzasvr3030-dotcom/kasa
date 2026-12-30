@@ -1,5 +1,5 @@
-Yeni koyu tasarım
+Yeni gri tasarım
 
-- Ana ekranda kaç güncelleme olduğu büyük yazar, altında uygulamalar sade liste
-- Tüm ekranlar koyu ve sakin: tek vurgu rengi, çekmece ve çark çizimleri yok
-- Widget'lar da koyu
+- Güncellemeler ve düğmesi koyu panelde
+- Ana ekrana Güvenli bölme ve Son yedek karoları geldi
+- Alt menü, kurulum ekranı ve widget'lar da gri
