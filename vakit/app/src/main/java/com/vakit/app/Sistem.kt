@@ -64,7 +64,7 @@ object Alarm {
         CamiSessiz.uygula(c); val q = CamiSessiz.sirada(LocalDateTime.now()); val r = ni(c, Intent(c, AlarmAlici::class.java).setAction("CAMI"), 4)
         if (q == null) m.cancel(r) else runCatching { m.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms(q) + 500, r) }.onFailure { m.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms(q) + 500, r) } }
     fun goster(c: Context, b: String, m: String, t: String) { kanallar(c); val k = when { t == "sahur" -> SAHUR; Depo.s.dersSessiz && Dersler.surerMi(LocalDateTime.now()) -> SESSIZ; else -> VAKIT }
-        val n = Notification.Builder(c, k).setSmallIcon(R.drawable.ic_notif).setColor(0xFF94BFAB.toInt()).setContentTitle(b).setContentText(m).setStyle(Notification.BigTextStyle().bigText(m)).setAutoCancel(true).setCategory(if (t == "sahur") Notification.CATEGORY_ALARM else Notification.CATEGORY_REMINDER).setTimeoutAfter(3 * 3600_000L).setContentIntent(PendingIntent.getActivity(c, 3, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)).build()
+        val n = Notification.Builder(c, k).setSmallIcon(R.drawable.ic_notif).setColor(0xFF2A3034.toInt()).setContentTitle(b).setContentText(m).setStyle(Notification.BigTextStyle().bigText(m)).setAutoCancel(true).setCategory(if (t == "sahur") Notification.CATEGORY_ALARM else Notification.CATEGORY_REMINDER).setTimeoutAfter(3 * 3600_000L).setContentIntent(PendingIntent.getActivity(c, 3, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)).build()
         if (Build.VERSION.SDK_INT < 33 || c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == 0) c.getSystemService(NotificationManager::class.java).notify(if (t == "once") 11 else 10, n) }
 }
 class AlarmAlici : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) {
@@ -77,7 +77,7 @@ object Bilgi {
     private fun ac(c: Context, git: String, n: Int) = PendingIntent.getActivity(c, n, Intent(c, MainActivity::class.java).putExtra("git", git).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     fun vakit(c: Context): RemoteViews { val v = RemoteViews(c.packageName, R.layout.w_vakit); val (i, z) = Vakitler.sirada(); val g = Vakitler.gun(z.toLocalDate()); val kalan = Duration.between(LocalDateTime.now(), z).toMillis()
         v.setTextViewText(R.id.yer, Depo.s.ilce); v.setTextViewText(R.id.kalan, kalanAdi(i)); v.setChronometerCountDown(R.id.sayac, true); v.setChronometer(R.id.sayac, SystemClock.elapsedRealtime() + kalan, null, true)
-        listOf(R.id.v0, R.id.v1, R.id.v2, R.id.v3, R.id.v4, R.id.v5).forEachIndexed { k, id -> v.setTextViewText(id, saat(g[k])); v.setTextColor(id, if (k == i) 0xFF94BFAB.toInt() else 0xFFE6E8E9.toInt()) }; v.setOnClickPendingIntent(R.id.kok, ac(c, "vakit", 21)); return v }
+        listOf(R.id.v0, R.id.v1, R.id.v2, R.id.v3, R.id.v4, R.id.v5).forEachIndexed { k, id -> v.setTextViewText(id, saat(g[k])); v.setTextColor(id, if (k == i) 0xFF1E2326.toInt() else 0xFF5D666B.toInt()) }; v.setOnClickPendingIntent(R.id.kok, ac(c, "vakit", 21)); return v }
     private fun ayar(c: Context) = c.getSharedPreferences("serit", 0)
     private fun geri(c: Context) = PendingIntent.getBroadcast(c, 26, Intent(c, SeritWidget::class.java).setAction("BUGUN"), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     /** Vakitlere dokununca sonraki gün açılır; yedi günün sonunda ya da iki dakika sonra başa döner. */
@@ -90,7 +90,7 @@ object Bilgi {
         v.setTextViewText(R.id.tarih, (when (d) { b -> "Bugün, "; b.plusDays(1) -> "Yarın, "; else -> "" }) + tarih(d) + " " + d.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, TR) + "  ›")
         val ad = listOf(R.id.a0, R.id.a1, R.id.a2, R.id.a3, R.id.a4, R.id.a5); val kutu = listOf(R.id.s0, R.id.s1, R.id.s2, R.id.s3, R.id.s4, R.id.s5)
         listOf(R.id.v0, R.id.v1, R.id.v2, R.id.v3, R.id.v4, R.id.v5).forEachIndexed { k, id -> val sira = ek == 0 && k == i; val gecti = d == b && k < i
-            v.setTextViewText(id, saat(g[k])); v.setTextColor(id, (if (sira) 0xFF121416 else if (gecti) 0xFF868C91 else 0xFFE6E8E9).toInt()); v.setTextColor(ad[k], (if (sira) 0xFF121416 else if (gecti) 0xFF868C91 else 0xFF9BA1A5).toInt()); v.setInt(kutu[k], "setBackgroundResource", if (sira) R.drawable.w_sira else 0) }
+            v.setTextViewText(id, saat(g[k])); v.setTextColor(id, (if (sira) 0xFFD9DDDE else if (gecti) 0xFF5D666B else 0xFF1E2326).toInt()); v.setTextColor(ad[k], (if (sira) 0xFFD9DDDE else if (gecti) 0xFF5D666B else 0xFF50585C).toInt()); v.setInt(kutu[k], "setBackgroundResource", if (sira) R.drawable.w_sira else 0) }
         v.setOnClickPendingIntent(R.id.sol, ac(c, "vakit", 25)); v.setOnClickPendingIntent(R.id.gunler, PendingIntent.getBroadcast(c, 27, Intent(c, SeritWidget::class.java).setAction("CEVIR"), PendingIntent.FLAG_IMMUTABLE)); return v }
     fun hadis(c: Context): RemoteViews { val v = RemoteViews(c.packageName, R.layout.w_hadis); val h = Gunun.hadis(); v.setTextViewText(R.id.metin, h.kisa); v.setTextViewText(R.id.kaynak, h.kaynak); v.setOnClickPendingIntent(R.id.kok, ac(c, "gunun", 22)); return v }
     fun tesbih(c: Context): RemoteViews { val v = RemoteViews(c.packageName, R.layout.w_tesbih); val z = ZIKIRLER[Depo.s.zikir]; v.setTextViewText(R.id.ad, z.ad); v.setTextViewText(R.id.sayi, "${Depo.s.tesbih}"); v.setTextViewText(R.id.hedef, "/ ${z.hedef}, dokun"); v.setOnClickPendingIntent(R.id.kok, PendingIntent.getBroadcast(c, 23, Intent(c, TesbihWidget::class.java).setAction("CEK"), PendingIntent.FLAG_IMMUTABLE)); return v }
@@ -107,7 +107,7 @@ class BugunWidget : TemelWidget() { override fun onReceive(c: Context, i: Intent
 fun titret(c: Context, ms: Long) { runCatching { c.getSystemService(android.os.Vibrator::class.java)?.vibrate(android.os.VibrationEffect.createOneShot(ms, android.os.VibrationEffect.DEFAULT_AMPLITUDE)) } }
 
 class MainActivity : ComponentActivity() {
-    override fun onCreate(b: Bundle?) { super.onCreate(b); enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0)); if (b == null) git(intent)
+    override fun onCreate(b: Bundle?) { super.onCreate(b); enableEdgeToEdge(SystemBarStyle.light(0, 0), SystemBarStyle.light(0, 0)); if (b == null) git(intent)
         if (Build.VERSION.SDK_INT >= 33 && Depo.s.ezan && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != 0) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
         setContent { Kok(this) } }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); git(i) }

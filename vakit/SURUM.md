@@ -1,5 +1,5 @@
-Yeni koyu tasarım
+Yeni gri tasarım
 
-- Ana ekranda büyük geri sayım, altında altı vaktin saati
-- Tüm ekranlar koyu ve sakin: tek vurgu rengi, desen ve çizimler yok
-- Widget'lar da koyu
+- Geri sayım koyu panelde, altı vakit karolarda
+- Koyu zemin gitti: açık gri zemin, açık karolar
+- Alt menü ve widget'lar da gri
