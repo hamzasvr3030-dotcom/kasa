@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.*
 import android.net.ConnectivityManager
 import android.os.Build
 import android.service.quicksettings.Tile
@@ -48,31 +49,42 @@ object Widgets {
     fun guncel(ctx: Context): RemoteViews {
         val ups = Sync.pending(ctx)
         val v = RemoteViews(ctx.packageName, R.layout.widget)
-        v.setTextViewText(R.id.w_title, if (ups.isEmpty()) "Her şey güncel" else "${ups.size} güncelleme")
+        v.setImageViewBitmap(R.id.w_kadran, kadran(ups.size)); v.setTextViewText(R.id.w_title, if (ups.isEmpty()) "Her şey güncel" else "Yeni sürüm var")
         v.setTextViewText(R.id.w_sub, if (ups.isEmpty()) "Son denetim ${ago(Store.data.lastSync)}" else ups.joinToString { it.name })
-        v.setTextViewText(R.id.w_btn, if (ups.isEmpty()) "Şimdi denetle" else if (ups.size == 1) "Güncelle" else "Hepsini güncelle")
+        v.setTextViewText(R.id.w_btn, if (ups.isEmpty()) "Şimdi denetle" else if (ups.size == 1) "Güncelle" else if (ups.size == 2) "İkisini de kur" else "Hepsini kur")
         v.setOnClickPendingIntent(R.id.w_root, ac(ctx, 1, null)); v.setOnClickPendingIntent(R.id.w_btn, ac(ctx, 2, if (ups.isEmpty()) "com.kasa.merkez.CHECK" else UPDATE_ALL))
         return v
     }
 
-    /** Beş uygulama ve Köprü: yeşil sorunsuz, kehribar güncelleme ya da eşitleme bekliyor, kırmızı çökme. */
+    /** Metal çerçeveli kadran, ortasında bekleyen sürüm sayısı (yoksa onay işareti). */
+    fun kadran(n: Int, b: Int = 320): Bitmap = Bitmap.createBitmap(b, b, Bitmap.Config.ARGB_8888).also { bm -> val c = Canvas(bm); val o = b / 2f; val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        val renk = longArrayOf(0xFFF1F4F8, 0xFF8A929E, 0xFFDCE1E8, 0xFF717984, 0xFFE9EDF2, 0xFF949CA8, 0xFFCED4DC, 0xFF6C747F, 0xFFF1F4F8).map { it.toInt() }.toIntArray()
+        p.shader = SweepGradient(o, o, renk, null).apply { setLocalMatrix(Matrix().apply { setRotate(-70f, o, o) }) }; c.drawCircle(o, o, o - 2, p)
+        p.shader = RadialGradient(o * .8f, o * .4f, o * 1.3f, 0xFF444A54.toInt(), 0xFF1B1E23.toInt(), Shader.TileMode.CLAMP); c.drawCircle(o, o, o * .85f, p); p.shader = null
+        p.strokeCap = Paint.Cap.ROUND; p.strokeWidth = b * .009f; repeat(36) { val a = it % 3 == 0; p.color = if (a) 0xE6C9D0DA.toInt() else 0x59C9D0DA; c.drawLine(o, o * .2f, o, o * if (a) .3f else .26f, p); c.rotate(10f, o, o) }
+        p.color = 0xFFF6F8FA.toInt()
+        if (n == 0) { p.style = Paint.Style.STROKE; p.strokeWidth = b * .05f; p.strokeJoin = Paint.Join.ROUND; c.drawPath(Path().apply { moveTo(o * .74f, o * 1.02f); lineTo(o * .93f, o * 1.2f); lineTo(o * 1.28f, o * .82f) }, p) }
+        else { p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); p.textSize = b * .36f; c.drawText("$n", o, o - (p.ascent() + p.descent()) / 2, p) } }
+
+    private val CIZIM = mapOf("com.rota.app" to Triple(0xFF5E95F5, 0xFF2146A0, "M8 22C8 14 14 9 21 9;4|M19 21a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z;0"), "com.nusha.okuyucu" to Triple(0xFF7C8593, 0xFF3A414D, "M9 8h10a3 3 0 0 1 3 3v12H12a3 3 0 0 1 -3 -3zM13 13h5;2.5"), "com.vakit.app" to Triple(0xFF4FBFAF, 0xFF175A61, "M22 18A8 8 0 1 1 13 8a6.5 6.5 0 0 0 9 10z;0"),
+        "com.hamza.cevirbak2" to Triple(0xFF2FA193, 0xFF0C3B3A, "M8 11h10a4 4 0 0 1 0 9h-4l-4 3v-3a4 4 0 0 1 -2 -3.5z;2.5"), "com.perde.oynatici" to Triple(0xFF3A3F47, 0xFF0C0E10, "M12 9.5v12l10 -6z;0"), "com.kasa.merkez" to Triple(0xFFC6CDD7, 0xFF6C7480, "M8 15.5a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0zM15.5 15.5V11;2.5"))
+    /** Uygulama simgeleri yan yana, köşelerinde durum noktası. */
+    fun simgeler(l: List<Pair<String, Int>>, b: Int = 132): Bitmap { val ara = 26; val bm = Bitmap.createBitmap((b + ara) * l.size.coerceAtLeast(1), b + 12, Bitmap.Config.ARGB_8888); val c = Canvas(bm); val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        l.forEachIndexed { i, (pkg, durum) -> val x = i * (b + ara).toFloat(); val z = CIZIM[pkg] ?: return@forEachIndexed
+            p.style = Paint.Style.FILL; p.shader = LinearGradient(x, 0f, x + b, b.toFloat(), z.first.toInt(), z.second.toInt(), Shader.TileMode.CLAMP); c.drawRoundRect(x, 0f, x + b, b.toFloat(), b * .29f, b * .29f, p); p.shader = null; p.color = -1
+            c.save(); c.translate(x + b * .19f, b * .19f); c.scale(b * .02f, b * .02f); z.third.split('|').forEach { s -> val (yol, w) = s.split(';'); p.style = if (w == "0") Paint.Style.FILL else Paint.Style.STROKE; p.strokeWidth = w.toFloat(); p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND; c.drawPath(androidx.core.graphics.PathParser.createPathFromPathData(yol), p) }; c.restore()
+            p.style = Paint.Style.FILL; p.color = 0xFF25282E.toInt(); c.drawCircle(x + b - 10, b - 10f, 22f, p); p.color = durum; c.drawCircle(x + b - 10, b - 10f, 14f, p) }; return bm }
+
+    /** Uygulamalar: turkuaz sorunsuz, mavi yeni sürüm bekliyor, pembe çökme. */
     fun durum(ctx: Context): RemoteViews {
-        val v = RemoteViews(ctx.packageName, R.layout.widget_durum)
-        val hafta = now() - 7 * 86_400_000L; var not: String? = null
-        val l = Store.apps().filter { it.pkg != ctx.packageName && it.pkg !in EMEKLI && Installed.version(ctx, it.pkg) != null }.take(5).map { a ->
-            val cok = Store.data.crashes.any { it.pkg == a.pkg && it.at > hafta }; val gun = Sync.state(ctx, a.pkg) == AppState.UPDATE
-            if (cok) not = "${a.name} çöktü, dokun ve bak" else if (gun && not == null) not = "${a.name} için güncelleme var"
-            a.name to if (cok) 0xFFA3392C.toInt() else if (gun) 0xFF9A4F38.toInt() else 0xFF1E2326.toInt()
-        }.toMutableList()
-        val k = KopruHealth.son(ctx); if (k == false && not == null) not = "Köprü yanıt vermedi, dokun ve bak"
-        l += "Köprü" to if (k == null) 0xFF5D666B.toInt() else if (k) 0xFF1E2326.toInt() else 0xFF9A4F38.toInt()
-        listOf(R.id.d0, R.id.d1, R.id.d2, R.id.d3, R.id.d4, R.id.d5).forEachIndexed { i, id ->
-            val x = l.getOrNull(i)
-            v.setTextViewText(id, if (x == null) "" else android.text.SpannableString("\u25CF  ${x.first}").apply { setSpan(android.text.style.ForegroundColorSpan(x.second), 0, 1, 0) })
-        }
-        v.setTextViewText(R.id.d_alt, not ?: "Her şey yolunda")
-        v.setOnClickPendingIntent(R.id.d_root, ac(ctx, 3, "com.kasa.merkez.SAGLIK"))
-        return v
+        val v = RemoteViews(ctx.packageName, R.layout.widget_durum); val hafta = now() - 7 * 86_400_000L; var not: String? = null; var yeni = 0
+        val l = Store.apps().filter { it.pkg in CIZIM && Installed.version(ctx, it.pkg) != null }.take(6).map { a ->
+            val cok = Store.data.crashes.any { it.pkg == a.pkg && it.at > hafta }; val gun = Sync.state(ctx, a.pkg) == AppState.UPDATE; if (gun) yeni++; if (cok) not = "${a.name} çöktü"
+            a.pkg to if (cok) 0xFFF0A094.toInt() else if (gun) 0xFF8FC4EC.toInt() else 0xFF7ED6C6.toInt() }
+        if (KopruHealth.son(ctx) == false && not == null) not = "Köprü yanıt vermedi"
+        val son = Store.data.backups.maxOfOrNull { it.at }
+        v.setImageViewBitmap(R.id.d_simge, simgeler(l)); v.setTextViewText(R.id.d_ad, not ?: "Her şey yolunda"); v.setTextViewText(R.id.d_alt, if (not != null) "Dokun ve bak" else if (son != null) "Yedek ${ago(son)}" else "Son denetim ${ago(Store.data.lastSync)}"); v.setTextViewText(R.id.d_yeni, if (yeni == 0) "" else "$yeni yeni sürüm")
+        v.setOnClickPendingIntent(R.id.d_root, ac(ctx, 3, "com.kasa.merkez.SAGLIK")); return v
     }
 }
 

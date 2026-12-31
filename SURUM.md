@@ -1,5 +1,7 @@
-Yeni gri tasarım
+Yepyeni arayüz
 
-- Güncellemeler ve düğmesi koyu panelde
-- Ana ekrana Güvenli bölme ve Son yedek karoları geldi
-- Alt menü, kurulum ekranı ve widget'lar da gri
+- Siyah ve metal görünüm: ışık alan yuvarlak yüzeyler, metal kadran
+- Uygulamalar simgeleriyle tek ekranda, menü üstte
+- Güncellemede dönen halka, Sağlık'ta puan
+- Güvenli bölme cüzdan kartları gibi açılır
+- Yeni logo ve iki yeni widget

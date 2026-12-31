@@ -22,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -52,7 +53,7 @@ fun ReorderList(apps: List<AppDef>) {
             val me = dragging == a.pkg
             Row(Modifier.fillMaxWidth().height(64.dp).zIndex(if (me) 1f else 0f).graphicsLayer { translationY = if (me) dy else 0f; scaleX = if (me) 1.02f else 1f; scaleY = if (me) 1.02f else 1f }
                 .padding(vertical = 3.dp).clip(Sh.Card).background(if (me) K.Surface2 else K.Surface).border(1.dp, if (me) K.Accent else K.Line, Sh.Card).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                AppGlyph(a, 36.dp)
+                Ikon(a, 40.dp)
                 Text(a.name, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 12.dp).weight(1f))
                 Icon(Icons.Rounded.DragIndicator, "Sürükle", tint = K.Muted, modifier = Modifier.size(28.dp).pointerInput(a.pkg) {
                     detectDragGestures(onDragStart = { dragging = a.pkg; dy = 0f }, onDragEnd = {
@@ -89,25 +90,14 @@ fun AppDetail(a: AppDef) {
 
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 40.dp)) {
         item {
-            Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { Ui.detail = null }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Geri") }
-                Label("Kasa", K.Accent); Spacer(Modifier.weight(1f))
-                IconButton(onClick = { share = true }) { Icon(Icons.Rounded.QrCode2, "APK paylaş", tint = K.Muted) }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                AppGlyph(a, 60.dp, t)
-                Column(Modifier.padding(start = 14.dp)) {
-                    Text(a.name, style = T.H, fontSize = 26.sp)
-                    Text("${a.pkg}${if (size > 0) " · ${mb(size)}" else ""}", style = T.Small, color = K.Muted)
-                    Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (cert != null) Badge(if (cert in TRUSTED) "İmza eşleşiyor" else "Farklı imza", if (cert in TRUSTED) K.Accent else K.Warn)
-                        Badge(ch.label, K.Cyan)
-                        Badge(Store.group(a), K.Muted)
-                    }
-                }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) { GeriDugmesi(); Spacer(Modifier.weight(1f)); IconButton(onClick = { share = true }) { Icon(Icons.Rounded.QrCode2, "APK paylaş", tint = K.Ink) } }
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Ikon(a, 112.dp, t); Text(a.name, style = T.H, fontSize = 32.sp, modifier = Modifier.padding(top = 14.dp))
+                Yazi(if (iv == null) (if (top != null) "${top.version} hazır" else "Yüklü değil") else if (top != null && newer(top.version, iv)) "$iv yüklü, ${top.version} hazır" else "$iv yüklü, en yenisi bu", 17, K.Accent)
+                Yazi(listOfNotNull(if (size > 0) mb(size) else null, if (cert != null) (if (cert in TRUSTED) "imza eşleşiyor" else "farklı imza") else null).joinToString(), 15, if (cert != null && cert !in TRUSTED) K.Warn else K.Muted)
             }
             if (top != null && (iv == null || newer(top.version, iv))) GlowButton("${top.version}'${if (top.version.last().isDigit() && top.version.last() in "13450") "i" else "ı"} ${if (iv == null) "yükle" else "kur"} · ${mb(top.size)}", Modifier.fillMaxWidth().padding(top = 16.dp), icon = { Icon(Icons.Rounded.Download, null) }) { startInstall(ctx, a, top) }
-            else if (iv != null) Card(Modifier.fillMaxWidth().padding(top = 16.dp), pad = 12.dp) { Text("✓ $iv yüklü · bu kanalda en yeni", color = K.Accent, fontWeight = FontWeight.SemiBold) }
+            else if (iv != null && a.pkg != ctx.packageName) GlowButton("Aç", Modifier.fillMaxWidth().padding(top = 16.dp)) { ctx.packageManager.getLaunchIntentForPackage(a.pkg)?.let { ctx.startActivity(it) } }
             if (top != null && (iv == null || newer(top.version, iv))) ChangesCard(rels, iv, top)
             if (iv != null) StorageCard(a.pkg)
 
@@ -125,9 +115,10 @@ fun AppDetail(a: AppDef) {
         }
         items(rels, key = { it.version + it.private }) { r ->
             val isIn = r.version == iv
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
+            val sira = rels.indexOf(r)
+            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).drawBehind { val x = 11.dp.toPx(); if (sira < rels.lastIndex) drawLine(K.Line, androidx.compose.ui.geometry.Offset(x, 22.dp.toPx()), androidx.compose.ui.geometry.Offset(x, this.size.height + 14.dp.toPx()), 2.dp.toPx()) }, verticalAlignment = Alignment.Top) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(22.dp).padding(top = 4.dp)) {
-                    Dot(if (isIn) K.Accent else if (iv != null && newer(r.version, iv)) K.Cyan else K.Line, 12.dp)
+                    Dot(if (isIn) K.Kehribar else if (iv != null && newer(r.version, iv)) K.Accent else K.Dolap, 16.dp)
                 }
                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
                     Text(buildString { append(r.version); if (iv != null && newer(r.version, iv)) append(" · Yeni"); if (isIn) append(" · Yüklü"); if (r.pre) append(" · ön sürüm"); if (r.private) append(" · kasada"); if (r.date.isNotBlank()) append(" · ${fmtDate(r.date)}") },

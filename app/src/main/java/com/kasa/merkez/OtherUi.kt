@@ -12,6 +12,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +28,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -44,9 +47,8 @@ private const val GB = 1024L * 1024 * 1024
 
 @Composable
 fun ScreenTitle(label: String, title: String, trailing: @Composable () -> Unit = {}) {
-    Row(Modifier.padding(top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) { Label(label, K.Accent); Text(title, style = T.H) }
-        trailing()
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 14.dp).semantics(true) { contentDescription = "$title, $label" }, verticalAlignment = Alignment.CenterVertically) {
+        GeriDugmesi(); Text(title, style = T.H, fontSize = 24.sp, modifier = Modifier.weight(1f)); trailing()
     }
 }
 
@@ -107,8 +109,8 @@ fun VaultScreen() {
         items(Store.apps().filter { it.pkg != ctx.packageName }, key = { "bp" + it.pkg }) { a ->
             val bridge = remember(a.pkg, Ui.tick) { Installed.hasBridge(ctx, a.pkg) }
             val plan = d.settings.backupPlan[a.pkg] ?: "off"
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(Sh.Card).background(K.Surface).border(1.dp, K.Line, Sh.Card).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                AppGlyph(a, 34.dp)
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).cam(Sh.Card).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Ikon(a, 42.dp)
                 Column(Modifier.padding(start = 10.dp).weight(1f)) {
                     Line1(a.name, weight = FontWeight.SemiBold)
                     Text(if (!bridge) "Veri köprüsü yok" else d.lastBackup[a.pkg]?.let { "Son yedek ${ago(it)}" } ?: "Henüz yedek yok", style = T.Small, color = K.Muted)
@@ -116,7 +118,7 @@ fun VaultScreen() {
                 if (bridge) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf("off" to "Kapalı", "daily" to "Günlük", "weekly" to "Haftalık").forEach { (k, l) ->
                         Text(l, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (plan == k) K.OnAccent else K.Muted,
-                            modifier = Modifier.clip(Sh.Chip).background(if (plan == k) K.Accent else K.Surface2).clickable {
+                            modifier = Modifier.clip(Sh.Chip).background(if (plan == k) K.Kehribar else K.Surface2).clickable {
                                 Store.settings { it.copy(backupPlan = it.backupPlan + (a.pkg to k)) }; Sync.schedule(ctx)
                             }.padding(horizontal = 8.dp, vertical = 5.dp))
                     }
@@ -250,7 +252,7 @@ fun HealthScreen() {
             }
         }
         items(d.crashes.filter { crashApp == null || it.pkg == crashApp }.take(50), key = { "c" + it.id }) { c ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(Sh.Card).background(K.Surface).border(1.dp, K.Line, Sh.Card).clickable { crash = c }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).cam(Sh.Card).clickable { crash = c }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.BugReport, null, tint = K.Red)
                 Column(Modifier.padding(start = 10.dp).weight(1f)) {
                     Line1("${Store.app(c.pkg)?.name ?: c.pkg} ${c.ver}${if (c.count > 1) " · ${c.count}×" else ""}", weight = FontWeight.SemiBold)
@@ -295,7 +297,7 @@ fun Tile(label: String, value: String, sub: String, color: Color, modifier: Modi
 
 @Composable
 fun Fix(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, action: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(Sh.Card).background(K.Surface).border(1.dp, K.Warn.copy(alpha = 0.3f), Sh.Card).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).cam(Sh.Card).border(1.dp, K.Warn.copy(alpha = 0.3f), Sh.Card).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = K.Warn)
         Column(Modifier.padding(start = 10.dp).weight(1f)) { Text(title, fontWeight = FontWeight.SemiBold); Text(sub, style = T.Small, color = K.Muted) }
         Text(action, fontWeight = FontWeight.Bold, color = K.Bg, modifier = Modifier.clip(Sh.Chip).background(K.Accent).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp))
@@ -324,28 +326,14 @@ fun LogScreen() {
                 Chip("Tümü", filter == null) { filter = null }
                 Store.apps().filter { a -> d.log.any { it.pkg == a.pkg } }.forEach { a -> Chip(a.name, filter == a.pkg) { filter = a.pkg } }
             }
-            // Sürüm notları akışı: son yayımlanan sürümler
-            val feed = Store.apps().mapNotNull { a -> Store.remote(a.pkg)?.all?.firstOrNull()?.let { a to it } }.filter { filter == null || it.first.pkg == filter }.sortedByDescending { it.second.date }.take(6)
-            if (feed.isNotEmpty()) {
-                Label("Yeni sürümler", modifier = Modifier.padding(top = 6.dp, bottom = 8.dp))
-                feed.forEach { (a, r) ->
-                    Card(Modifier.fillMaxWidth().padding(vertical = 4.dp), pad = 12.dp, onClick = { Ui.detail = a.pkg }) {
-                        Row(verticalAlignment = Alignment.CenterVertically) { AppGlyph(a, 28.dp); Text("  ${a.name} ${r.version}", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)); Text(fmtDate(r.date), style = T.Small, color = K.Muted) }
-                        val notes = r.notes.lines().map { it.trim().trimStart('-', '*', '•', '#', ' ') }.filter { it.isNotBlank() && !it.contains("SHA-256") }.take(3)
-                        notes.forEach { Text("• $it", style = T.Small, color = K.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    }
-                }
-                Label("Olaylar", modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
-            }
             if (log.isEmpty()) Text("Henüz kayıt yok.", color = K.Muted)
         }
-        items(log.take(300), key = { it.at.toString() + it.text.hashCode() }) { e ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(18.dp).padding(top = 5.dp)) { Dot(if (e.ok) K.Accent else K.Red, 8.dp) }
-                Column(Modifier.weight(1f)) {
-                    Text(e.text, fontSize = 14.sp)
-                    Text("${dayMonth(e.at)} ${hm(e.at)}", style = T.Small, color = K.Muted)
-                }
+        itemsIndexed(log.take(300), key = { i, e -> "$i ${e.at}" }) { i, e ->
+            val son = i == minOf(log.size, 300) - 1; val sekil = androidx.compose.foundation.shape.RoundedCornerShape(topStart = if (i == 0) 28.dp else 0.dp, topEnd = if (i == 0) 28.dp else 0.dp, bottomStart = if (son) 28.dp else 0.dp, bottomEnd = if (son) 28.dp else 0.dp)
+            Row(Modifier.fillMaxWidth().clip(sekil).background(K.Surface).padding(18.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                val a = (e.pkg ?: Store.apps().firstOrNull { e.text.startsWith(it.name) }?.pkg)?.let { p -> Store.app(p) }
+                if (a != null) Ikon(a, 44.dp) else Hale(if (e.ok) Icons.Rounded.History else Icons.Rounded.ErrorOutline, if (e.ok) K.Accent else K.Red)
+                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) { Yazi(e.text, 16, if (e.ok) K.Ink else K.Red, true); Yazi("${dayMonth(e.at)} ${hm(e.at)}", 14, K.Muted) }
             }
         }
     }
