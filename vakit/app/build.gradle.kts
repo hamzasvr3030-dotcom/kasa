@@ -11,8 +11,8 @@ android {
         applicationId = "com.vakit.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.4.0"
+        versionCode = 6
+        versionName = "2.0.0"
     }
 
     buildTypes {

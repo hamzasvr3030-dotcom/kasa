@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="gece">#FFD9DDDE</color>
+    <color name="gece">#FF071221</color>
     <string name="w_serit">Altı vaktin saati ve sıradakine geri sayım</string>
     <string name="w_vakit">Sıradaki vakte kalan süre ve günün vakitleri</string>
     <string name="w_hadis">Günün hadisi, kaynağıyla</string>
     <string name="w_tesbih">Dokunarak çekilen tesbih</string>
     <string name="w_bugun">Bugün kılınan vakitler</string>
-    <style name="Theme.Vakit" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Vakit" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/gece</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
