@@ -16,7 +16,16 @@ class Ayarlar(c: Context) {
     private fun b(k: String, v: Boolean) = p.getBoolean(k, v)
     var gorunum: String get() = p.getString("gorunum", "kartal")!!; set(v) = p.edit().putString("gorunum", v).apply()
     val g get() = GORUNUMLER.firstOrNull { it.id == gorunum } ?: GORUNUMLER[0]
-    var boy: Int get() = p.getInt("boy", 100); set(v) = p.edit().putInt("boy", v).apply()
+    /** Yatayda ayrı ölçü tutulur. */
+    var yatay = false; private val ek get() = if (yatay) "_y" else ""
+    var boy: Int get() = p.getInt("boy$ek", if (yatay) 78 else 100); set(v) = p.edit().putInt("boy$ek", v.coerceIn(60, 160)).apply()
+    /** Kenar boşlukları: ekran genişliğinin binde kaçı; alt boşluk dp. */
+    var solB: Int get() = p.getInt("sol$ek", 0); set(v) = p.edit().putInt("sol$ek", v.coerceIn(0, 350)).apply()
+    var sagB: Int get() = p.getInt("sag$ek", 0); set(v) = p.edit().putInt("sag$ek", v.coerceIn(0, 350)).apply()
+    var altB: Int get() = p.getInt("alt$ek", 0); set(v) = p.edit().putInt("alt$ek", v.coerceIn(0, 120)).apply()
+    fun boyutSifirla() { p.edit().remove("boy$ek").remove("sol$ek").remove("sag$ek").remove("alt$ek").apply() }
+    val kaydir get() = b("kaydir", true)
+    var igneli: List<String> get() = p.getString("igneli", null)?.let { runCatching { val a = org.json.JSONArray(it); List(a.length()) { i -> a.getString(i) } }.getOrNull() } ?: emptyList(); set(v) = p.edit().putString("igneli", org.json.JSONArray(v.take(30)).toString()).apply()
     val rakam get() = b("rakam", false); val titre get() = b("titre", true); val ses get() = b("ses", false); val duzelt get() = b("duzelt", true); val oneri get() = b("oneri", true); val ogren get() = b("ogren", true); val balon get() = b("balon", true); val cift get() = b("cift", true)
     fun yaz(k: String, v: Boolean) = p.edit().putBoolean(k, v).apply()
     var son: List<String> get() = p.getString("son", "")!!.split(' ').filter { it.isNotEmpty() }; set(v) = p.edit().putString("son", v.take(40).joinToString(" ")).apply()

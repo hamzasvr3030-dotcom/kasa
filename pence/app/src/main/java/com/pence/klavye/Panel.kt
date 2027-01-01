@@ -55,13 +55,27 @@ class Panel(c: Context, private val g: Gorunum, private val kapat: () -> Unit, p
         iz.setOnItemClickListener { _, _, p, _ -> sec(l[p].first) }
         sekme.gravity = Gravity.CENTER; sekme.addView(TextView(context).apply { text = "Çıkartmalar"; setTextColor(g.soluk); textSize = 14f })
     }
-    fun pano(l: List<String>, temizle: () -> Unit, sec: (String) -> Unit) {
-        if (l.isEmpty()) icerik.addView(bos("Kopyaladığın yazılar burada durur. Klavye kapanıp açılınca silinir, hiçbir yere kaydedilmez."), android.widget.FrameLayout.LayoutParams(-1, -1))
+    fun pano(igneli: List<String>, l: List<String>, temizle: () -> Unit, igne: (String) -> Unit, sec: (String) -> Unit) {
+        val t = igneli + l.filter { it !in igneli }
+        if (t.isEmpty()) icerik.addView(bos("Kopyaladığın yazılar burada durur, klavye yeniden başlayınca silinir. Kalmasını istediğini iğneyle sabitle."), android.widget.FrameLayout.LayoutParams(-1, -1))
         else { val v = ListView(context).apply { divider = null; selector = GradientDrawable(); setPadding(context.dp(10), context.dp(8), context.dp(10), 0); clipToPadding = false }; icerik.addView(v)
-            v.adapter = object : BaseAdapter() { override fun getCount() = l.size; override fun getItem(p: Int) = l[p]; override fun getItemId(p: Int) = p.toLong()
-                override fun getView(p: Int, e: View?, u: ViewGroup): View = LinearLayout(context).apply { setPadding(0, context.dp(4), 0, context.dp(4)); addView(TextView(context).apply { text = l[p]; maxLines = 2; ellipsize = TextUtils.TruncateAt.END; textSize = 15f; setTextColor(g.yazi); setPadding(context.dp(16), context.dp(12), context.dp(16), context.dp(12)); background = GradientDrawable().apply { setColor(g.tus); cornerRadius = context.dp(16).toFloat() } }, LayoutParams(-1, -2)) } }
-            v.setOnItemClickListener { _, _, p, _ -> sec(l[p]) } }
-        sekme.gravity = Gravity.CENTER; sekme.addView(TextView(context).apply { text = if (l.isEmpty()) "Pano" else "Panoyu temizle"; setTextColor(g.soluk); textSize = 14f; setPadding(context.dp(20), context.dp(10), context.dp(20), context.dp(10)); if (l.isNotEmpty()) setOnClickListener { temizle() } })
+            v.adapter = object : BaseAdapter() { override fun getCount() = t.size; override fun getItem(p: Int) = t[p]; override fun getItemId(p: Int) = p.toLong()
+                override fun getView(p: Int, e: View?, u: ViewGroup): View = LinearLayout(context).apply { setPadding(0, context.dp(4), 0, context.dp(4)); gravity = Gravity.CENTER_VERTICAL
+                    addView(TextView(context).apply { text = t[p]; maxLines = 2; ellipsize = TextUtils.TruncateAt.END; textSize = 15f; setTextColor(g.yazi); setPadding(context.dp(16), context.dp(12), context.dp(16), context.dp(12)); background = GradientDrawable().apply { setColor(g.tus); cornerRadius = context.dp(16).toFloat() }; setOnClickListener { sec(t[p]) } }, LayoutParams(0, -2, 1f))
+                    addView(context.dugme(g, if (t[p] in igneli) R.drawable.i_igneli else R.drawable.i_igne, if (t[p] in igneli) "Sabitlemeyi kaldır" else "Sabitle") { igne(t[p]) }, LayoutParams(context.dp(50), context.dp(46))) } } }
+        sekme.gravity = Gravity.CENTER; sekme.addView(TextView(context).apply { text = if (l.isEmpty()) "Pano" else "Sabitlenmeyenleri temizle"; setTextColor(g.soluk); textSize = 14f; setPadding(context.dp(20), context.dp(10), context.dp(20), context.dp(10)); if (l.isNotEmpty()) setOnClickListener { temizle() } })
+    }
+    private fun karo(simge: Int, ad: String, tik: () -> Unit) = LinearLayout(context).apply { orientation = VERTICAL; gravity = Gravity.CENTER; background = RippleDrawable(ColorStateList.valueOf(0x44888888), GradientDrawable().apply { setColor(g.tus); cornerRadius = context.dp(18).toFloat() }, null); contentDescription = ad; setOnClickListener { tik() }
+        addView(ImageView(context).apply { setImageResource(simge); setColorFilter(g.yazi) }, LayoutParams(context.dp(23), context.dp(23))); addView(TextView(context).apply { text = ad; textSize = 12.5f; setTextColor(g.yazi); gravity = Gravity.CENTER; maxLines = 1; setPadding(0, context.dp(5), 0, 0) }) }
+    private fun izgara(l: List<View>, kol: Int) { val v = LinearLayout(context).apply { orientation = VERTICAL; setPadding(context.dp(6), context.dp(8), context.dp(6), context.dp(4)) }; icerik.addView(v, android.widget.FrameLayout.LayoutParams(-1, -1)); l.chunked(kol).forEach { s -> val r = LinearLayout(context); v.addView(r, LayoutParams(-1, 0, 1f)); repeat(kol) { i -> r.addView(s.getOrNull(i) ?: View(context), LayoutParams(0, -1, 1f).apply { setMargins(context.dp(4), context.dp(4), context.dp(4), context.dp(4)) }) } } }
+    fun menu(ses: Boolean, sec: (String) -> Unit) {
+        val l = listOfNotNull(Triple("boyut", R.drawable.i_boyut, "Boyut"), Triple("tekel", R.drawable.i_tekel, "Tek el"), Triple("duzen", R.drawable.i_duzen, "Düzenle"), Triple("pano", R.drawable.i_pano, "Pano"), Triple("cikartma", R.drawable.i_cikartma, "Çıkartma"), Triple("emoji", R.drawable.i_emoji, "Emoji"), Triple("gorunum", R.drawable.i_kalp, "Görünüm"), Triple("rakam", R.drawable.i_abc, "Rakam satırı"), if (ses) Triple("ses", R.drawable.i_mik, "Sesle yaz") else null, Triple("klavyesec", R.drawable.i_sag, "Klavye seç"), Triple("ayar", R.drawable.i_ayar, "Ayarlar"))
+        izgara(l.map { (k, i, ad) -> karo(i, ad) { sec(k) } }, 4); sekme.gravity = Gravity.CENTER; sekme.addView(TextView(context).apply { text = "Araçlar"; setTextColor(g.soluk); textSize = 14f })
+    }
+    fun duzen(yap: (String) -> Boolean) {
+        var sec: View? = null; fun t(k: String, i: Int, ad: String) = karo(i, ad) { val s = yap(k); sec?.alpha = if (s) .55f else 1f }
+        sec = t("sec", R.drawable.i_sec, "Seç"); izgara(listOf(t("bas", R.drawable.i_bas, "Başa"), t("yukari", R.drawable.i_yukari, "Yukarı"), t("sonu", R.drawable.i_sonu, "Sona"), t("kopya", R.drawable.i_kopya, "Kopyala"), t("sol", R.drawable.i_sol, "Sola"), sec!!, t("sag", R.drawable.i_sag, "Sağa"), t("yapistir", R.drawable.i_yapistir, "Yapıştır"), t("tumu", R.drawable.i_sec, "Tümünü seç"), t("asagi", R.drawable.i_asagi, "Aşağı"), t("kes", R.drawable.i_kes, "Kes")), 4)
+        sekme.gravity = Gravity.CENTER; sekme.addView(TextView(context).apply { text = "Yazı düzenleme"; setTextColor(g.soluk); textSize = 14f })
     }
     companion object { private val onb = LruCache<String, android.graphics.Bitmap>(20) }
 }

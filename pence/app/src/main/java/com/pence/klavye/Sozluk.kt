@@ -40,6 +40,9 @@ class Sozluk(satirlar: Sequence<String>) {
         return en.map { it.first }
     }
 
+    /** İlk harfi (düz hâliyle) [c] olan kelimeleri sırayla verir. */
+    fun gez(c: Char, f: (String, Int) -> Unit) { var i = alt(c.toString()); while (i < duz.size && duz[i][0] == c) { f(kelime[i], sik[i]); i++ } }
+
     /** Bilinmeyen kelime için en olası doğru yazım; emin değilse null. */
     fun duzelt(giris: String, ogren: Map<String, Int> = emptyMap()): String? {
         val g = kucuk(giris); if (g.length < 2 || var_(g) || (ogren[g] ?: 0) > 1 || g.any { !it.isLetter() }) return null
