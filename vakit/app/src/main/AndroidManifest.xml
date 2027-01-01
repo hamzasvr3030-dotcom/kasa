@@ -51,6 +51,7 @@
         </receiver>
         <!-- Kasa SDK -->
         <activity android:name="kasa.sdk.HealthActivity" android:exported="true" android:theme="@style/Theme.Vakit.Saydam" android:excludeFromRecents="true" android:noHistory="true" />
+        <provider android:name=".EsikKapi" android:authorities="com.vakit.app.eco" android:exported="true" />
         <provider android:name="kasa.sdk.KasaBridge" android:authorities="${applicationId}.kasa" android:exported="true" />
     </application>
 </manifest>

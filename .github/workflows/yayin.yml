@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ["vakit/**"]
+    paths-ignore: ["vakit/**", "esik/**"]
 permissions:
   contents: write
 concurrency: yayin
