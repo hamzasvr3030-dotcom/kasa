@@ -1,3 +1,5 @@
 sozluk.txt, FrequencyWords projesinin Türkçe listesinden (OpenSubtitles 2018) türetilmiştir.
 https://github.com/hermitdave/FrequencyWords
 İçerik lisansı: CC BY-SA 4.0. Liste süzülmüş, yazım hataları ayıklanmış ve birkaç kelime eklenmiştir; türetilen liste de CC BY-SA 4.0 altındadır.
+
+sira.txt (sıradaki kelime önerileri), OpenSubtitles v2013 (OPUS, http://www.opensubtitles.org) ve Tatoeba (tatoeba.org, CC BY 2.0 FR) Türkçe cümlelerinde art arda gelen kelimeler sayılarak çıkarılmıştır. Dosyada cümle yoktur, yalnız kelime ve ardından en sık gelen kelimeler vardır.

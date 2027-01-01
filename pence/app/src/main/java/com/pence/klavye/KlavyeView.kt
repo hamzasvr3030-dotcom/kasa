@@ -18,7 +18,7 @@ import android.view.MotionEvent
 import android.view.View
 import kotlin.math.abs
 
-interface Dinleyici { fun harf(s: String); fun sil(kelime: Boolean); fun bosluk(); fun enter(); fun shift(); fun sayfa(n: Int); fun panel(ad: String); fun oneri(i: Int); fun imlec(yon: Int); fun kaydir(yol: List<FloatArray>, tus: Map<Char, FloatArray>, en: Float); fun boyutBitti() }
+interface Dinleyici { fun harf(s: String); fun sil(kelime: Boolean); fun bosluk(); fun enter(); fun shift(); fun sayfa(n: Int); fun panel(ad: String); fun oneri(i: Int); fun unut(i: Int); fun imlec(yon: Int); fun kaydir(yol: List<FloatArray>, tus: Map<Char, FloatArray>, en: Float); fun boyutBitti() }
 
 /** Tuşlar ve öneri şeridi. Tek görünümde çizilir, böylece balonlar şeridin üstüne taşabilir. */
 @SuppressLint("ViewConstructor")
@@ -34,14 +34,17 @@ class KlavyeView(c: Context, private val a: Ayarlar, private val d: Dinleyici) :
     var boyut = false; set(v) { field = v; basili.clear(); uzunKapat(); invalidate() }
     var satirlar: List<List<Tus>> = emptyList(); private set
     var shift = 0; set(v) { field = v; invalidate() }
-    var oneriler: List<String> = emptyList(); var vurgulu = -1; var enterSimge = R.drawable.i_enter; var bosYazi = "Türkçe"; var sesli = false; var seritAcik = true
+    var oneriler: List<String> = emptyList(); var vurgulu = -1; var enterSimge = R.drawable.i_enter; var bosYazi = "Türkçe"; var sesli = false; var seritAcik = true; private var aracAc = false
+    /** Öneri şeridi: solda araçlar düğmesi, sağda geri al. */
+    private val oSol get() = 42 * k; private val oEn get() = (width - oSol - 46 * k) / 3
+    private val oneriGor get() = oneriler.isNotEmpty() && !aracAc
     private val serit get() = if (seritAcik) 44 * k else 8 * k
     private var g = a.g; private var arka: Bitmap? = null
     private fun satirBoy(i: Int): Float = (if (satirlar.size > 4 && i == 0) 46f else 54f) * k * a.boy / 100f
 
     fun yenile() { g = a.g; arka = if (g.arka == 0) null else BitmapFactory.decodeResource(resources, g.arka); requestLayout(); invalidate() }
     fun goster(s: List<List<Tus>>) { satirlar = s; basili.clear(); uzunKapat(); requestLayout(); yerles(width.toFloat()); invalidate() }
-    fun onerYaz(l: List<String>, v: Int = -1) { if (l != oneriler || v != vurgulu) { oneriler = l; vurgulu = v; invalidate() } }
+    fun onerYaz(l: List<String>, v: Int = -1) { if (l != oneriler || v != vurgulu || aracAc) { aracAc = false; oneriler = l; vurgulu = v; invalidate() } }
     override fun onMeasure(w: Int, h: Int) { val g_ = MeasureSpec.getSize(w); setMeasuredDimension(g_, (serit + satirlar.indices.sumOf { satirBoy(it).toDouble() } + (6 + a.altB) * k).toInt()) }
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) = yerles(w.toFloat())
     private fun yerles(w: Float) {
@@ -63,9 +66,9 @@ class KlavyeView(c: Context, private val a: Ayarlar, private val d: Dinleyici) :
     private fun metin(c: Canvas, s: String, x: Float, y: Float, b: Float, renk: Int, en: Float = 0f) { yaz.textSize = b; yaz.color = renk; if (en > 0) { val w = yaz.measureText(s); if (w > en) yaz.textSize = b * en / w }; c.drawText(s, x, y - (yaz.descent() + yaz.ascent()) / 2, yaz) }
     private fun seritCiz(c: Canvas) {
         val y = serit / 2
-        if (oneriler.isNotEmpty()) { val w = (width - 52 * k) / 3
-            oneriler.take(3).forEachIndexed { i, s -> val x = w * (i + .5f) + 4 * k; if (i == vurgulu) { dolgu.color = g.tus; r.set(x - w / 2 + 3 * k, 5 * k, x + w / 2 - 3 * k, serit - 5 * k); c.drawRoundRect(r, 14 * k, 14 * k, dolgu) }; metin(c, s, x, y, 16.5f * k, if (i == vurgulu) g.yazi else g.soluk.let { if (vurgulu < 0) g.yazi else it }, w - 14 * k); if (i in 1..2 && vurgulu != i && vurgulu != i - 1) { dolgu.color = g.soluk; dolgu.alpha = 70; c.drawRect(x - w / 2, y - 9 * k, x - w / 2 + k, y + 9 * k, dolgu) } }
-            ikon(c, R.drawable.i_geri, width - 26 * k, y, 22 * k, if (geriVar) g.yazi else g.soluk)
+        if (oneriGor) { val w = oEn; ikon(c, R.drawable.i_menu, 23 * k, y, 20 * k, g.soluk)
+            oneriler.take(3).forEachIndexed { i, s -> val x = oSol + w * (i + .5f); if (i == vurgulu) { dolgu.color = g.tus; r.set(x - w / 2 + 3 * k, 5 * k, x + w / 2 - 3 * k, serit - 5 * k); c.drawRoundRect(r, 14 * k, 14 * k, dolgu) }; metin(c, s, x, y, 16.5f * k, if (i == vurgulu) g.yazi else g.soluk.let { if (vurgulu < 0) g.yazi else it }, w - 14 * k); if (i in 1..2 && vurgulu != i && vurgulu != i - 1) { dolgu.color = g.soluk; dolgu.alpha = 70; c.drawRect(x - w / 2, y - 9 * k, x - w / 2 + k, y + 9 * k, dolgu) } }
+            ikon(c, R.drawable.i_geri, width - 23 * k, y, 22 * k, if (geriVar) g.yazi else g.soluk)
         } else araclar().let { l -> val w = width / l.size.toFloat(); l.forEachIndexed { i, (ad, id) -> if (ad == "yapistir") { r.set(w * i + 3 * k, 6 * k, w * (i + 1) - 3 * k, serit - 6 * k); dolgu.color = g.tus; c.drawRoundRect(r, 14 * k, 14 * k, dolgu) }; ikon(c, id, w * (i + .5f), y, 22 * k, if (ad == "geri" && geriVar || ad == "yinele" && ileriVar || ad == "yapistir") g.yazi else g.soluk) } }
     }
     private fun araclar() = buildList { add("menu" to R.drawable.i_menu); add("geri" to R.drawable.i_geri); add("yinele" to R.drawable.i_yinele); if (yapistir != null) add("yapistir" to R.drawable.i_yapistir); add("pano" to R.drawable.i_pano); add("cikartma" to R.drawable.i_cikartma); if (sesli) add("ses" to R.drawable.i_mik); add("gizle" to R.drawable.i_gizle) }
@@ -135,7 +138,7 @@ class KlavyeView(c: Context, private val a: Ayarlar, private val d: Dinleyici) :
         when (t.is_) { Is.HARF -> d.harf(gor(t)); Is.BOSLUK -> d.bosluk(); Is.ENTER -> d.enter(); Is.EMOJI -> d.panel("emoji"); Is.SAYFA -> d.sayfa(t.sayfa); else -> {} }
     }
     private fun bas(id: Int, x: Float, y: Float) {
-        if (seritAcik && y < serit) { basili[id] = Basis(null, x, x); return }
+        if (seritAcik && y < serit) { val b = Basis(null, x, x); basili[id] = b; if (oneriGor && x > oSol && x < width - 46 * k) b.is_ = Runnable { b.iptal = true; titre(HapticFeedbackConstants.LONG_PRESS); d.unut(((x - oSol) / oEn).toInt().coerceIn(0, 2)) }.also { el.postDelayed(it, 600) }; return }
         basili.entries.toList().forEach { (i, b) -> if (b.tus?.is_ == Is.HARF || b.tus?.is_ == Is.BOSLUK) { bitir(b); basili.remove(i) } }
         if (kayan >= 0) return
         val t = tusBul(x, y) ?: return; iz.clear(); iz += floatArrayOf(x, y); val b = Basis(t, x, x); basili[id] = b; tikla(t.is_)
@@ -159,11 +162,11 @@ class KlavyeView(c: Context, private val a: Ayarlar, private val d: Dinleyici) :
                 if (b.tus?.is_ == Is.SIL && b.tekrar == 0 || b.silme) { val adim = 26 * k; if (!b.silme && b.x - x > 30 * k) { b.silme = true; b.sonX = x; b.is_?.let(el::removeCallbacks); titre(); d.sil(true) }; if (b.silme) while (b.sonX - x >= adim) { b.sonX -= adim; titre(); d.sil(true) } }
                 uzun?.let { u -> val s = ((x - u.sol) / u.en).toInt().coerceIn(0, u.harfler.size - 1); if (abs(x - b.x) > 8 * k && s != u.sec) { u.sec = s; titre(); invalidate() } }
                 if (b.tus?.is_ == Is.BOSLUK) { val adim = 9 * k; if (!b.kaydi && abs(x - b.x) > 22 * k) { b.kaydi = true; b.sonX = x; b.is_?.let(el::removeCallbacks) }; if (b.kaydi) while (abs(x - b.sonX) >= adim) { val y = if (x > b.sonX) 1 else -1; d.imlec(y); b.sonX += adim * y } } }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> { val b = basili.remove(e.getPointerId(e.actionIndex)); if (kayan == e.getPointerId(e.actionIndex)) { val y = iz.toList(); kayan = -1; iz.clear(); d.kaydir(y, tusOrtalari(), satirlar.flatten().first { it.is_ == Is.HARF }.w); invalidate(); return true }; if (kayan < 0) iz.clear(); if (b != null) { if (b.tus == null) { if (e.getY(e.actionIndex) < serit * 1.4f) seritBas(e.getX(e.actionIndex)) } else bitir(b) }; invalidate() }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> { val b = basili.remove(e.getPointerId(e.actionIndex)); if (kayan == e.getPointerId(e.actionIndex)) { val y = iz.toList(); kayan = -1; iz.clear(); d.kaydir(y, tusOrtalari(), satirlar.flatten().first { it.is_ == Is.HARF }.w); invalidate(); return true }; if (kayan < 0) iz.clear(); if (b != null) { if (b.tus == null) { b.is_?.let(el::removeCallbacks); if (!b.iptal && e.getY(e.actionIndex) < serit * 1.4f) seritBas(e.getX(e.actionIndex)) } else bitir(b) }; invalidate() }
             MotionEvent.ACTION_CANCEL -> { basili.values.forEach { it.is_?.let(el::removeCallbacks) }; basili.clear(); uzunKapat(); iz.clear(); kayan = -1; invalidate() }
         }
         return true
     }
-    private fun seritBas(x: Float) { titre(); if (oneriler.isNotEmpty()) { if (x > width - 52 * k) d.panel("geri") else d.oneri((x / ((width - 52 * k) / 3)).toInt().coerceIn(0, 2)) } else araclar().let { d.panel(it[(x / (width / it.size.toFloat())).toInt().coerceIn(0, it.size - 1)].first) } }
+    private fun seritBas(x: Float) { titre(); if (oneriGor) { if (x < oSol) { aracAc = true; invalidate() } else if (x > width - 46 * k) d.panel("geri") else d.oneri(((x - oSol) / oEn).toInt().coerceIn(0, 2)) } else araclar().let { d.panel(it[(x / (width / it.size.toFloat())).toInt().coerceIn(0, it.size - 1)].first) } }
     override fun onDetachedFromWindow() { super.onDetachedFromWindow(); basili.values.forEach { it.is_?.let(el::removeCallbacks) }; basili.clear() }
 }

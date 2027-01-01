@@ -26,7 +26,7 @@ class Ayarlar(c: Context) {
     fun boyutSifirla() { p.edit().remove("boy$ek").remove("sol$ek").remove("sag$ek").remove("alt$ek").apply() }
     val isaret get() = b("isaret", false); val kaydir get() = b("kaydir", true)
     var igneli: List<String> get() = p.getString("igneli", null)?.let { runCatching { val a = org.json.JSONArray(it); List(a.length()) { i -> a.getString(i) } }.getOrNull() } ?: emptyList(); set(v) = p.edit().putString("igneli", org.json.JSONArray(v.take(30)).toString()).apply()
-    val rakam get() = b("rakam", false); val titre get() = b("titre", true); val ses get() = b("ses", false); val duzelt get() = b("duzelt", true); val oneri get() = b("oneri", true); val ogren get() = b("ogren", true); val balon get() = b("balon", true); val cift get() = b("cift", true)
+    val rakam get() = b("rakam", false); val titre get() = b("titre", true); val ses get() = b("ses", false); val duzelt get() = b("duzelt", true); val oneri get() = b("oneri", true); val tahmin get() = b("tahmin", true); val ogren get() = b("ogren", true); val balon get() = b("balon", true); val cift get() = b("cift", true)
     fun yaz(k: String, v: Boolean) = p.edit().putBoolean(k, v).apply()
     var son: List<String> get() = p.getString("son", "")!!.split(' ').filter { it.isNotEmpty() }; set(v) = p.edit().putString("son", v.take(40).joinToString(" ")).apply()
 }
