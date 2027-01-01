@@ -60,6 +60,7 @@ private val LOGOLAR = mapOf(
     "com.rota.app" to Logo(0xFF5E95F5, 0xFF2146A0) { yol("M8 22C8 14 14 9 21 9", 4f); drawCircle(Color.White, 3f, Offset(22f, 21f)) },
     "com.nusha.okuyucu" to Logo(0xFF7C8593, 0xFF3A414D) { yol("M9 8h10a3 3 0 0 1 3 3v12H12a3 3 0 0 1 -3 -3zM13 13h5", 2.5f) },
     "com.vakit.app" to Logo(0xFF4FBFAF, 0xFF175A61) { yol("M22 18A8 8 0 1 1 13 8a6.5 6.5 0 0 0 9 10z") },
+    "com.esik.ana" to Logo(0xFF3C3E42, 0xFF0A0A0B) { yol("M9.5 23V14.500a6 6 0 0 1 12 0V23M6.500 23h18", 2.6f) },
     "com.kasa.merkez" to Logo(0xFFC6CDD7, 0xFF6C7480) { drawCircle(Color.White, 7.5f, Offset(15.5f, 15.5f), style = Stroke(2.5f)); yol("M15.5 15.5V11", 2.5f) },
     "com.hamza.cevirbak2" to Logo(0xFF2FA193, 0xFF0C3B3A) { yol("M8 11h10a4 4 0 0 1 0 9h-4l-4 3v-3a4 4 0 0 1 -2 -3.5z", 2.5f) },
     "com.perde.oynatici" to Logo(0xFF3A3F47, 0xFF0C0E10) { yol("M12 9.5v12l10 -6z") })
