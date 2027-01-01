@@ -1,3 +1,4 @@
-Eşik bağlantısı
+Beşiktaş widget'ları
 
-- Sıradaki vakit ve kalan süre Eşik kilit ekranında görünür
+- Vakitler, kalan süre, hadis, tesbih ve bugün widget'ları siyah beyaz
+- Sıradaki vakit Kartal temasının kilit ekranında görünür
