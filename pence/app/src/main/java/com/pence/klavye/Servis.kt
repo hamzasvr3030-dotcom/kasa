@@ -175,7 +175,7 @@ class Servis : InputMethodService(), Dinleyici {
             "ses" -> sesKlavyesi()?.let { (i, s) -> if (Build.VERSION.SDK_INT >= 28) switchInputMethod(i, s) else @Suppress("DEPRECATION") switchInputMethod(i) }
             else -> { ic { c -> bitir(c, false) }; oner(); val k = kok ?: return; val boy = (kv?.height ?: 0).coerceAtLeast((250 * resources.displayMetrics.density).toInt()); panelKapat()
                 val p = Panel(this, a.g, ::panelKapat) { sil(false) }; panel = p; k.addView(p, FrameLayout.LayoutParams(-1, boy)); kv?.visibility = View.INVISIBLE
-                when (ad) { "emoji" -> p.emoji(a, ::cikartmaGonder, { requestHideSelf(0); startActivity(Intent(this, AyarActivity::class.java).putExtra("yap", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }) { degis("emoji") { currentInputConnection?.commitText(it, 1) } }; "cikartma" -> p.cikartma { cikartmaGonder(it, false) }; "menu" -> p.menu(sesKlavyesi() != null, ::panel); "duzen" -> p.duzen(::duzenle)
+                when (ad) { "emoji" -> p.emoji(a) { degis("emoji") { currentInputConnection?.commitText(it, 1) } }; "cikartma" -> p.cikartma({ requestHideSelf(0); startActivity(Intent(this, AyarActivity::class.java).putExtra("yap", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }, ::cikartmaGonder); "menu" -> p.menu(sesKlavyesi() != null, ::panel); "duzen" -> p.duzen(::duzenle)
                     else -> p.pano(a.igneli, pano.toList(), { pano.clear(); panel("pano") }, { t -> a.igneli = if (t in a.igneli) a.igneli - t else listOf(t) + a.igneli; panel("pano") }) { degis("yapistir") { currentInputConnection?.commitText(it, 1) }; panelKapat(); otoBuyuk() } } }
         }
     }

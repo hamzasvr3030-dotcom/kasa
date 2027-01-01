@@ -1,4 +1,6 @@
-Yazının içine giren Beşiktaş emojileri
+Gboard tarzı düzen
 
-- Yıldız sekmesi: kartal, siyah beyaz kalpler, 1903 ve hazır sözler yazının içine girer
-- Kendi çizimlerimizde basılı tutunca küçük boy gider
+- Bütün harfler aynı ende, tuşlar daha alçak, araları açık
+- İşaret sayfaları Gboard sırasında
+- Düz koyu görünüm yenilendi
+- Yıldız sekmesi kalktı, Kartalcık çıkartmalara taşındı

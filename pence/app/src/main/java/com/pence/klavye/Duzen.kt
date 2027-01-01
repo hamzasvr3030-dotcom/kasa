@@ -13,14 +13,14 @@ fun duzen(sayfa: Int, rakam: Boolean, yer: Int): List<List<Tus>> {
     when (sayfa) {
         0 -> { if (rakam) o += sira("1234567890")
             o += sira("qwertyuıopğü", UZUN, if (rakam) "" else "1234567890"); o += sira("asdfghjklşi", UZUN)
-            o += listOf(Tus(Is.SHIFT, en = 1.45f)) + sira("zxcvbnmöç", UZUN) + Tus(Is.SIL, en = 1.45f) }
-        1 -> { o += sira("1234567890", mapOf('1' to "½¹", '2' to "²", '3' to "³", '0' to "°")); o += sira("@#₺&_-()=%", mapOf('₺' to "$€£", '-' to "–—", '(' to "[{<", ')' to "]}>", '=' to "≈≠", '%' to "‰"))
-            o += listOf(Tus(Is.SAYFA, "{&=", en = 1.45f, sayfa = 2)) + sira("\"*':;/!?", mapOf('"' to "“”«»", '\'' to "‘’", '*' to "•×", '/' to "\\÷", '!' to "¡", '?' to "¿")) + Tus(Is.SIL, en = 1.45f) }
-        else -> { o += sira("+×÷=/_<>[]"); o += sira("{}|\\~`^°•$"); o += listOf(Tus(Is.SAYFA, "123", en = 1.45f, sayfa = 1)) + sira("€£¥²³√πµ") + Tus(Is.SIL, en = 1.45f) }
+            o += listOf(Tus(Is.SHIFT, en = 1.5f)) + sira("zxcvbnmöç", UZUN) + Tus(Is.SIL, en = 1.5f) }
+        1 -> { o += sira("1234567890", mapOf('1' to "½¹", '2' to "²", '3' to "³", '0' to "°")); o += sira("@#₺_&-+()/", mapOf('₺' to "$€£", '-' to "–—", '(' to "[{<", ')' to "]}>", '+' to "±"))
+            o += listOf(Tus(Is.SAYFA, "=\\<", en = 1.5f, sayfa = 2)) + sira("*\"':;!?", mapOf('"' to "“”«»", '\'' to "‘’", '*' to "•×", '!' to "¡", '?' to "¿")) + Tus(Is.SIL, en = 1.5f) }
+        else -> { o += sira("~`|•√π÷×§∆"); o += sira("£¢€¥^°={}\\"); o += listOf(Tus(Is.SAYFA, "?123", en = 1.5f, sayfa = 1)) + sira("%©®™✓[]") + Tus(Is.SIL, en = 1.5f) }
     }
-    val abc = if (sayfa == 0) Tus(Is.SAYFA, "?123", en = 1.5f, sayfa = 1) else Tus(Is.SAYFA, "ABC", en = 1.5f, sayfa = 0)
-    val sol = when (yer) { 1 -> Tus(Is.HARF, "@"); 2 -> Tus(Is.HARF, "/"); else -> Tus(Is.HARF, ",", "'\"") }
-    o += listOf(abc, sol, Tus(Is.EMOJI), Tus(Is.BOSLUK, " ", en = if (yer == 0) 4.9f else 3.9f)) + (if (yer == 0) emptyList() else listOf(Tus(Is.HARF, ".com"))) + listOf(Tus(Is.HARF, ".", "?!,:;…"), Tus(Is.ENTER, en = 1.6f))
+    val abc = if (sayfa == 0) Tus(Is.SAYFA, "?123", en = 1.8f, sayfa = 1) else Tus(Is.SAYFA, "ABC", en = 1.8f, sayfa = 0)
+    val sol = when (yer) { 1 -> Tus(Is.HARF, "@", en = 1.2f); 2 -> Tus(Is.HARF, "/", en = 1.2f); else -> Tus(Is.HARF, ",", "'\"", en = 1.2f) }
+    o += listOf(abc, sol, Tus(Is.EMOJI, en = 1.2f), Tus(Is.BOSLUK, " ", en = if (yer == 0) 4.8f else 3.4f)) + (if (yer == 0) emptyList() else listOf(Tus(Is.HARF, ".com", en = 1.4f))) + listOf(Tus(Is.HARF, ".", "?!,:;…", en = 1.2f), Tus(Is.ENTER, en = 1.8f))
     return o
 }
 
@@ -39,5 +39,3 @@ val EMOJI = listOf(
     "kalp" to "🖤 🤍 ❤️ 🧡 💛 💚 💙 💜 🤎 💔 ❤️‍🔥 💕 💞 💓 💗 💖 💘 💝 💯 ✅ ❌ ⭕ 🚫 ❗ ❓ ‼️ ⚠️ 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 ◼️ ◻️ ▶️ ⏸ ⏩ ⏪ 🔁 🔀 ➕ ➖ ➗ ✖️ ♾ 💲 ➡️ ⬅️ ⬆️ ⬇️ 🔔 🔕 🔊 🔇 💬 💭 🕐 🆗 🆕 🆓 🔝 🏁 🚩 🏴 🏳️ 🇹🇷",
 ).map { (a, s) -> a to s.split(' ') }
 
-/** Yazının içine giren Beşiktaş dizileri: hepsi her telefonun tanıdığı emojilerden kurulur. */
-val BJK_YAZI = listOf("🦅", "🖤", "🤍", "🖤🤍", "🖤🤍🖤🤍", "🦅🖤🤍", "⚫⚪", "⚫⚪⚫⚪", "⬛⬜⬛⬜", "⭐⭐⭐", "1️⃣9️⃣0️⃣3️⃣", "🏴🏳️", "🦅🔥", "🦅⚽", "🦅🏆", "👑🦅", "💪🦅", "🧣🖤🤍", "🥁📣", "🔥🔥🔥", "⚽🥅", "🏟🖤🤍", "🦅🦅🦅", "🖤🦅🤍", "Haydi Kartal 🦅", "Gol gol gol ⚽🦅", "En büyük Beşiktaş 🖤🤍", "Kartal gol gol 🔥", "Siyah ⚫ Beyaz ⚪", "Seviyorum 🖤🤍🦅")

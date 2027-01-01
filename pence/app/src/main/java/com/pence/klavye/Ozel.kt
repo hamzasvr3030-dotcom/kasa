@@ -57,7 +57,7 @@ fun emojiKaydet(c: android.content.Context, b: Bitmap) { var k = 92; var y: Byte
     val sec = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> if (u != null) { foto = oku(c, u); if (foto == null) Toast.makeText(c, "Fotoğraf açılamadı", Toast.LENGTH_SHORT).show() } }
     val ac = { sec.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     LaunchedEffect(yap) { if (yap) { ac(); yapildi() } }
-    Kart { Text("Fotoğraftan emoji yap. Klavyede emoji bölümünün ilk sekmesine gelir. Klavyede basılı tutarsan küçük boy gider.", fontSize = 15.sp, lineHeight = 21.sp, color = Color(0xFFD5D5D8)); Spacer(Modifier.height(10.dp))
+    Kart { Text("Fotoğraftan emoji yap. Klavyede çıkartmaların Benim sekmesine gelir. Basılı tutarsan küçük boy gider.", fontSize = 15.sp, lineHeight = 21.sp, color = Color(0xFFD5D5D8)); Spacer(Modifier.height(10.dp))
         l.chunked(5).forEach { s -> Row { s.forEach { ad -> Resim(ad, Modifier.weight(1f).aspectRatio(1f).padding(4.dp).combinedClickable(onLongClick = { sil = ad }) { Toast.makeText(c, "Silmek için basılı tut", Toast.LENGTH_SHORT).show() }) }; repeat(5 - s.size) { Spacer(Modifier.weight(1f)) } } }
         Button(ac, Modifier.fillMaxWidth().height(52.dp)) { Text("Fotoğraf seç", color = Color.Black, fontFamily = Aile, fontSize = 16.sp, fontWeight = FontWeight(600)) } }
     foto?.let { f -> Dialog({ foto = null }) { var o by remember { mutableFloatStateOf(1f) }; var x by remember { mutableFloatStateOf(0f) }; var y by remember { mutableFloatStateOf(0f) }; var s by remember { mutableIntStateOf(0) }; var gri by remember { mutableStateOf(false) }; var kutu by remember { mutableFloatStateOf(600f) }

@@ -24,7 +24,7 @@ interface Dinleyici { fun harf(s: String); fun sil(kelime: Boolean); fun bosluk(
 @SuppressLint("ViewConstructor")
 class KlavyeView(c: Context, private val a: Ayarlar, private val d: Dinleyici) : View(c) {
     private val k = resources.displayMetrics.density
-    private val font: Typeface = runCatching { resources.getFont(R.font.hanken) }.getOrDefault(Typeface.DEFAULT)
+    private val font: Typeface = Typeface.create("sans-serif", Typeface.NORMAL)
     private val yaz = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = font; textAlign = Paint.Align.CENTER }
     private val dolgu = Paint(Paint.ANTI_ALIAS_FLAG); private val resim = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG); private val r = RectF(); private val kesim = Rect()
     private val el = android.os.Handler(android.os.Looper.getMainLooper())
@@ -34,10 +34,10 @@ class KlavyeView(c: Context, private val a: Ayarlar, private val d: Dinleyici) :
     var boyut = false; set(v) { field = v; basili.clear(); uzunKapat(); invalidate() }
     var satirlar: List<List<Tus>> = emptyList(); private set
     var shift = 0; set(v) { field = v; invalidate() }
-    var oneriler: List<String> = emptyList(); var vurgulu = -1; var enterSimge = R.drawable.i_enter; var bosYazi = "Pençe"; var sesli = false; var seritAcik = true
-    private val serit get() = if (seritAcik) 46 * k else 8 * k
+    var oneriler: List<String> = emptyList(); var vurgulu = -1; var enterSimge = R.drawable.i_enter; var bosYazi = "Türkçe"; var sesli = false; var seritAcik = true
+    private val serit get() = if (seritAcik) 44 * k else 8 * k
     private var g = a.g; private var arka: Bitmap? = null
-    private fun satirBoy(i: Int): Float = (if (satirlar.size > 4 && i == 0) 45f else 55f) * k * a.boy / 100f
+    private fun satirBoy(i: Int): Float = (if (satirlar.size > 4 && i == 0) 46f else 54f) * k * a.boy / 100f
 
     fun yenile() { g = a.g; arka = if (g.arka == 0) null else BitmapFactory.decodeResource(resources, g.arka); requestLayout(); invalidate() }
     fun goster(s: List<List<Tus>>) { satirlar = s; basili.clear(); uzunKapat(); requestLayout(); yerles(width.toFloat()); invalidate() }
@@ -46,7 +46,7 @@ class KlavyeView(c: Context, private val a: Ayarlar, private val d: Dinleyici) :
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) = yerles(w.toFloat())
     private fun yerles(w: Float) {
         if (w <= 0) return; val kenar = 3 * k + w * a.solB / 1000f; var y = serit; val tam = w - 6 * k - w * (a.solB + a.sagB) / 1000f; val genis = satirlar.maxOfOrNull { s -> s.count { it.is_ == Is.HARF } } ?: 10
-        satirlar.forEachIndexed { i, s -> val top = s.sumOf { it.en.toDouble() }.toFloat(); val harfli = s.all { it.is_ == Is.HARF } && s.size > 9 && genis > 10; val b = if (harfli && s.size == 11) tam / 11.5f else tam / top; var x = kenar + (tam - b * top) / 2; val h = satirBoy(i); s.forEach { it.x = x; it.y = y; it.w = b * it.en; it.h = h; x += it.w }; y += h }
+        satirlar.forEachIndexed { i, s -> val top = s.sumOf { it.en.toDouble() }.toFloat(); val b = if (genis > 10 && s.size == 11 && s.all { it.is_ == Is.HARF }) tam / genis else tam / top; var x = kenar + (tam - b * top) / 2; val h = satirBoy(i); s.forEach { it.x = x; it.y = y; it.w = b * it.en; it.h = h; x += it.w }; y += h }
     }
 
     // ---------------- çizim
@@ -71,16 +71,18 @@ class KlavyeView(c: Context, private val a: Ayarlar, private val d: Dinleyici) :
     private fun araclar() = buildList { add("menu" to R.drawable.i_menu); add("geri" to R.drawable.i_geri); add("yinele" to R.drawable.i_yinele); if (yapistir != null) add("yapistir" to R.drawable.i_yapistir); add("pano" to R.drawable.i_pano); add("cikartma" to R.drawable.i_cikartma); if (sesli) add("ses" to R.drawable.i_mik); add("gizle" to R.drawable.i_gizle) }
     private fun gor(t: Tus) = if (shift > 0 && satirlar.size in 4..5 && t.yazi.length == 1) buyuk(t.yazi) else t.yazi
     private fun tusCiz(c: Canvas, t: Tus, bas: Boolean) {
-        val m = 2.6f * k; val x = t.x + t.w / 2; val y = t.y + t.h / 2; r.set(t.x + m, t.y + 3.6f * k, t.x + t.w - m, t.y + t.h - 3.6f * k)
+        val m = 2.6f * k; val x = t.x + t.w / 2; val y = t.y + t.h / 2; val d_ = t.h * .1f; r.set(t.x + m, t.y + d_, t.x + t.w - m, t.y + t.h - d_)
+        // Giriş ve sayfa tuşu hap biçiminde, harfler hafif yuvarlak.
+        val ko = if (t.is_ == Is.ENTER || t.is_ == Is.SAYFA && t.en > 1.6f) r.height() / 2 else 7 * k
         val parlak = t.is_ == Is.ENTER || t.is_ == Is.SHIFT && shift > 0
-        dolgu.color = when { parlak -> g.vurgu; t.is_ == Is.HARF && t.yazi.length == 1 || t.is_ == Is.BOSLUK -> g.tus; else -> g.koyu }; c.drawRoundRect(r, 11 * k, 11 * k, dolgu)
-        if (bas) { dolgu.color = g.yazi; dolgu.alpha = 60; c.drawRoundRect(r, 11 * k, 11 * k, dolgu) }
+        dolgu.color = when { parlak -> g.vurgu; t.is_ == Is.HARF && t.yazi.length == 1 || t.is_ == Is.BOSLUK -> g.tus; else -> g.koyu }; c.drawRoundRect(r, ko, ko, dolgu)
+        if (bas) { dolgu.color = g.yazi; dolgu.alpha = 60; c.drawRoundRect(r, ko, ko, dolgu) }
         val renk = if (parlak) g.vurguYazi else g.yazi
         when (t.is_) {
             Is.SHIFT -> { ikon(c, if (shift > 0) R.drawable.i_shift_dolu else R.drawable.i_shift, x, y - (if (shift == 2) 2.5f * k else 0f), 23 * k, renk); if (shift == 2) { dolgu.color = renk; c.drawRoundRect(x - 8 * k, y + 11 * k, x + 8 * k, y + 13.2f * k, k, k, dolgu) } }
             Is.SIL -> ikon(c, R.drawable.i_sil, x, y, 23 * k, renk); Is.EMOJI -> ikon(c, R.drawable.i_emoji, x, y, 22 * k, renk); Is.ENTER -> ikon(c, enterSimge, x, y, 23 * k, renk)
             Is.BOSLUK -> metin(c, bosYazi, x, y, 13 * k, g.soluk, t.w - 20 * k); Is.SAYFA -> metin(c, t.yazi, x, y, 15 * k, renk)
-            Is.HARF -> { metin(c, gor(t), x, y, (if (t.yazi.length > 1) 14 else 23) * k, renk); if (t.alt.isNotEmpty() && t.yazi != "." && t.yazi != ",") metin(c, t.alt.take(1), t.x + t.w - 9 * k, t.y + 11.5f * k, 9.5f * k, g.soluk) }
+            Is.HARF -> { metin(c, gor(t), x, y, (if (t.yazi.length > 1) 14f else 22.5f) * k, renk); if (t.alt.isNotEmpty() && t.yazi != "." && t.yazi != "," && (a.isaret || t.alt[0].isDigit())) metin(c, t.alt.take(1), t.x + t.w - 9 * k, t.y + 11.5f * k, 9.5f * k, g.soluk) }
         }
     }
     private fun balon(c: Canvas, t: Tus) { if (t.yazi.length > 1) return; val w = maxOf(t.w * 1.25f, 46 * k); val h = 56 * k; val x = (t.x + t.w / 2).coerceIn(w / 2 + 2 * k, width - w / 2 - 2 * k); val u = (t.y - h + 6 * k).coerceAtLeast(0f); kutu(c, x - w / 2, u, x + w / 2, u + h); metin(c, gor(t), x, u + h / 2, 30 * k, g.vurguYazi) }
