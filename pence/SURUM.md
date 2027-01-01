@@ -1,9 +1,6 @@
-Alt satır düzeldi, geri al ve elle boyut geldi
+60 Beşiktaş emojisi
 
-- Son satırın üstüne binen gezinme şeridi düzeltildi
-- Geri al ve yinele
-- Kaydırarak yazma
-- Boyut: kenarlardan elle çek
-- Tek el, yazı düzenleme, sabitlenen pano
-- Silme tuşunda sola kaydırınca kelime silinir
-- Kelimeye göre emoji önerisi
+- Kartalcık: atkılı, meşaleli, bayraklı, davulcu ve daha çoğu
+- Forma, bayrak, arma, 1903, üç yıldız, skor tabelası
+- Fotoğraftan kendi emojini yap: daire, kare ya da kalp
+- WhatsApp için iki yeni paket

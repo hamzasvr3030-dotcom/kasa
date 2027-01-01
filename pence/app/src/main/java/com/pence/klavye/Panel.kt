@@ -38,20 +38,26 @@ class Panel(c: Context, private val g: Gorunum, private val kapat: () -> Unit, p
     }
     fun bos(s: String) = TextView(context).apply { text = s; setTextColor(g.soluk); textSize = 15f; gravity = Gravity.CENTER; setPadding(context.dp(30), 0, context.dp(30), 0) }
 
-    fun emoji(a: Ayarlar, sec: (String) -> Unit) {
+    fun emoji(a: Ayarlar, resim: (String) -> Unit, yap: () -> Unit, sec: (String) -> Unit) {
         val iz = GridView(context).apply { numColumns = 9; verticalSpacing = context.dp(2); isVerticalScrollBarEnabled = false; selector = GradientDrawable(); setPadding(context.dp(6), context.dp(8), context.dp(6), 0); clipToPadding = false }
-        icerik.addView(iz); val ad = listOf("son" to R.drawable.i_son) + EMOJI.map { it.first to resources.getIdentifier("i_" + it.first, "drawable", context.packageName) }; val d = ArrayList<ImageView>()
-        fun ac(i: Int) { val l = if (i == 0) a.son else EMOJI[i - 1].second; d.forEachIndexed { j, v -> v.alpha = if (i == j) 1f else .4f }
+        icerik.addView(iz); val ozel = listOf("+") + benimkiler(context) + (OZEL1.drop(17) + OZEL1.take(17) + OZEL2).map { it.first }
+        val ad = listOf("ozel" to R.drawable.i_ozel, "son" to R.drawable.i_son) + EMOJI.map { it.first to resources.getIdentifier("i_" + it.first, "drawable", context.packageName) }; val d = ArrayList<ImageView>()
+        fun ac(i: Int) { d.forEachIndexed { j, v -> v.alpha = if (i == j) 1f else .4f }; a.p.edit().putInt("emojiSekme", i).apply()
+            if (i == 0) { iz.numColumns = 6
+                iz.adapter = object : BaseAdapter() { override fun getCount() = ozel.size; override fun getItem(p: Int) = ozel[p]; override fun getItemId(p: Int) = p.toLong()
+                    override fun getView(p: Int, v: View?, u: ViewGroup): View = ((v as? ImageView) ?: ImageView(context).apply { layoutParams = android.widget.AbsListView.LayoutParams(-1, context.dp(58)) }).apply { val x = ozel[p]; if (x == "+") { setImageResource(R.drawable.i_arti); setColorFilter(g.soluk); setPadding(context.dp(15), context.dp(15), context.dp(15), context.dp(15)); contentDescription = "Kendi emojini yap" } else { clearColorFilter(); setPadding(context.dp(3), context.dp(3), context.dp(3), context.dp(3)); setImageBitmap(kucuk.get(x) ?: cikartmaAc(context, x).use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 3 }) }?.also { kucuk.put(x, it) }); contentDescription = adi(x) } } }
+                iz.setOnItemClickListener { _, _, p, _ -> if (ozel[p] == "+") yap() else resim(ozel[p]) }; return }
+            iz.numColumns = 9; val l = if (i == 1) a.son else EMOJI[i - 2].second
             iz.adapter = object : BaseAdapter() { override fun getCount() = l.size; override fun getItem(p: Int) = l[p]; override fun getItemId(p: Int) = p.toLong()
                 override fun getView(p: Int, v: View?, u: ViewGroup): View = ((v as? TextView) ?: TextView(context).apply { textSize = 25f; gravity = Gravity.CENTER; setTextColor(g.yazi); layoutParams = android.widget.AbsListView.LayoutParams(-1, context.dp(44)) }).apply { text = l[p] } }
-            iz.setOnItemClickListener { _, _, p, _ -> sec(l[p]); if (i != 0) a.son = listOf(l[p]) + a.son.filter { it != l[p] } } }
+            iz.setOnItemClickListener { _, _, p, _ -> sec(l[p]); if (i != 1) a.son = listOf(l[p]) + a.son.filter { it != l[p] } } }
         ad.forEachIndexed { i, (s, r) -> val b = context.dugme(g, r, s) { ac(i) }.apply { setPadding(0, context.dp(14), 0, context.dp(14)) }; d += b; sekme.addView(b, LayoutParams(0, -1, 1f)) }
-        ac(if (a.son.size > 5) 0 else 1)
+        ac(a.p.getInt("emojiSekme", 0).coerceIn(0, EMOJI.size + 1))
     }
     fun cikartma(sec: (String) -> Unit) {
         val l = CIKARTMALAR; val iz = GridView(context).apply { numColumns = 4; isVerticalScrollBarEnabled = false; selector = GradientDrawable(); setPadding(context.dp(8), context.dp(10), context.dp(8), 0); clipToPadding = false; verticalSpacing = context.dp(6) }; icerik.addView(iz)
         iz.adapter = object : BaseAdapter() { override fun getCount() = l.size; override fun getItem(p: Int) = l[p]; override fun getItemId(p: Int) = p.toLong()
-            override fun getView(p: Int, v: View?, u: ViewGroup): View = ((v as? ImageView) ?: ImageView(context).apply { layoutParams = android.widget.AbsListView.LayoutParams(-1, context.dp(84)); setPadding(context.dp(4), context.dp(4), context.dp(4), context.dp(4)) }).apply { setImageBitmap(onb.get(l[p].first) ?: context.assets.open("cikartma/${l[p].first}.webp").use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 2 }) }!!.also { onb.put(l[p].first, it) }); contentDescription = l[p].first.drop(3) } }
+            override fun getView(p: Int, v: View?, u: ViewGroup): View = ((v as? ImageView) ?: ImageView(context).apply { layoutParams = android.widget.AbsListView.LayoutParams(-1, context.dp(84)); setPadding(context.dp(4), context.dp(4), context.dp(4), context.dp(4)) }).apply { setImageBitmap(onb.get(l[p].first) ?: cikartmaAc(context, l[p].first).use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 2 }) }!!.also { onb.put(l[p].first, it) }); contentDescription = adi(l[p].first) } }
         iz.setOnItemClickListener { _, _, p, _ -> sec(l[p].first) }
         sekme.gravity = Gravity.CENTER; sekme.addView(TextView(context).apply { text = "Çıkartmalar"; setTextColor(g.soluk); textSize = 14f })
     }
@@ -77,5 +83,5 @@ class Panel(c: Context, private val g: Gorunum, private val kapat: () -> Unit, p
         sec = t("sec", R.drawable.i_sec, "Seç"); izgara(listOf(t("bas", R.drawable.i_bas, "Başa"), t("yukari", R.drawable.i_yukari, "Yukarı"), t("sonu", R.drawable.i_sonu, "Sona"), t("kopya", R.drawable.i_kopya, "Kopyala"), t("sol", R.drawable.i_sol, "Sola"), sec!!, t("sag", R.drawable.i_sag, "Sağa"), t("yapistir", R.drawable.i_yapistir, "Yapıştır"), t("tumu", R.drawable.i_sec, "Tümünü seç"), t("asagi", R.drawable.i_asagi, "Aşağı"), t("kes", R.drawable.i_kes, "Kes")), 4)
         sekme.gravity = Gravity.CENTER; sekme.addView(TextView(context).apply { text = "Yazı düzenleme"; setTextColor(g.soluk); textSize = 14f })
     }
-    companion object { private val onb = LruCache<String, android.graphics.Bitmap>(20) }
+    companion object { private val onb = LruCache<String, android.graphics.Bitmap>(20); private val kucuk = LruCache<String, android.graphics.Bitmap>(90) }
 }

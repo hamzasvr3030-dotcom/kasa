@@ -175,7 +175,7 @@ class Servis : InputMethodService(), Dinleyici {
             "ses" -> sesKlavyesi()?.let { (i, s) -> if (Build.VERSION.SDK_INT >= 28) switchInputMethod(i, s) else @Suppress("DEPRECATION") switchInputMethod(i) }
             else -> { ic { c -> bitir(c, false) }; oner(); val k = kok ?: return; val boy = (kv?.height ?: 0).coerceAtLeast((250 * resources.displayMetrics.density).toInt()); panelKapat()
                 val p = Panel(this, a.g, ::panelKapat) { sil(false) }; panel = p; k.addView(p, FrameLayout.LayoutParams(-1, boy)); kv?.visibility = View.INVISIBLE
-                when (ad) { "emoji" -> p.emoji(a) { degis("emoji") { currentInputConnection?.commitText(it, 1) } }; "cikartma" -> p.cikartma(::cikartmaGonder); "menu" -> p.menu(sesKlavyesi() != null, ::panel); "duzen" -> p.duzen(::duzenle)
+                when (ad) { "emoji" -> p.emoji(a, ::cikartmaGonder, { requestHideSelf(0); startActivity(Intent(this, AyarActivity::class.java).putExtra("yap", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }) { degis("emoji") { currentInputConnection?.commitText(it, 1) } }; "cikartma" -> p.cikartma(::cikartmaGonder); "menu" -> p.menu(sesKlavyesi() != null, ::panel); "duzen" -> p.duzen(::duzenle)
                     else -> p.pano(a.igneli, pano.toList(), { pano.clear(); panel("pano") }, { t -> a.igneli = if (t in a.igneli) a.igneli - t else listOf(t) + a.igneli; panel("pano") }) { degis("yapistir") { currentInputConnection?.commitText(it, 1) }; panelKapat(); otoBuyuk() } } }
         }
     }
@@ -190,8 +190,8 @@ class Servis : InputMethodService(), Dinleyici {
     private fun cikartmaGonder(ad: String) {
         val e = currentInputEditorInfo ?: return; val c = currentInputConnection ?: return; val t = EditorInfoCompat.getContentMimeTypes(e); fun olur(m: String) = t.any { ClipDescription.compareMimeTypes(m, it) }
         val m = when { olur("image/webp.wasticker") -> "image/webp.wasticker"; olur("image/png") -> "image/png"; olur("image/webp") -> "image/webp"; else -> null }
-        val oldu = m != null && runCatching { InputConnectionCompat.commitContent(c, e, InputContentInfoCompat(cikartmaUri(this, ad, m == "image/png"), ClipDescription(ad.drop(3), arrayOf(m)), null), InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null) }.getOrDefault(false)
-        if (!oldu) Toast.makeText(this, "Burası çıkartma kabul etmiyor", Toast.LENGTH_SHORT).show()
+        val oldu = m != null && runCatching { InputConnectionCompat.commitContent(c, e, InputContentInfoCompat(cikartmaUri(this, ad, m == "image/png"), ClipDescription(adi(ad), arrayOf(m)), null), InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null) }.getOrDefault(false)
+        if (!oldu) Toast.makeText(this, "Burası resimli emoji kabul etmiyor", Toast.LENGTH_SHORT).show()
     }
     private fun sesKlavyesi() = runCatching { getSystemService(InputMethodManager::class.java).let { m -> m.enabledInputMethodList.filter { it.packageName != packageName }.firstNotNullOfOrNull { i -> m.getEnabledInputMethodSubtypeList(i, true).firstOrNull { it.mode == "voice" }?.let { i.id to it } } } }.getOrNull()
 
