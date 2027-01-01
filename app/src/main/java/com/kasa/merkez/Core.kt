@@ -54,6 +54,7 @@ val CATALOG = listOf(
     AppDef("com.acikdefter.app", "Açık Defter", "acik-defter", 0xFF2F4B8F, "Haftalık planlayıcı", group = "Verimlilik"),
     AppDef("com.rota.app", "Rota", "rota", 0xFFFF7A45, "Okul, günlük, bütçe ve odak", group = "Verimlilik"),
     AppDef("com.esik.ana", "Eşik", "kasa", 0xFFD01C26, "Ana ekran ve kilit ekranı", group = "Araçlar", etiket = "esik-v"),
+    AppDef("com.pence.klavye", "Pençe", "kasa", 0xFF8C8C92, "Türkçe klavye ve çıkartmalar", group = "Araçlar", etiket = "pence-v"),
     AppDef("com.vakit.app", "Vakit", "kasa", 0xFFF0C75E, "Namaz vakitleri, Kur'an, hadis ve dua", group = "Verimlilik", etiket = "vakit-v"),
     AppDef("com.seyir.ekran", "Seyir", "seyir", 0xFF38BDF8, "Ekran süresi ve kontrol", group = "Araçlar"),
     AppDef("com.hamza.cevirbak2", "Dilmaç", "cevir-bak", 0xFF4ADE80, "Ekran çevirisi ve İngilizce", group = "Araçlar"),

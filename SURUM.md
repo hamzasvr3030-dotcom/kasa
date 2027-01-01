@@ -1,3 +1,3 @@
-Eşik eklendi
+Pençe eklendi
 
-- Yeni ana ekran ve kilit ekranı uygulaman Eşik artık listede
+- Kendi Türkçe klavyen Pençe artık listede

@@ -1,0 +1,3 @@
+sozluk.txt, FrequencyWords projesinin Türkçe listesinden (OpenSubtitles 2018) türetilmiştir.
+https://github.com/hermitdave/FrequencyWords
+İçerik lisansı: CC BY-SA 4.0. Liste süzülmüş, yazım hataları ayıklanmış ve birkaç kelime eklenmiştir; türetilen liste de CC BY-SA 4.0 altındadır.

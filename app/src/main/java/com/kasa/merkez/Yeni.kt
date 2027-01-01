@@ -61,6 +61,7 @@ private val LOGOLAR = mapOf(
     "com.nusha.okuyucu" to Logo(0xFF7C8593, 0xFF3A414D) { yol("M9 8h10a3 3 0 0 1 3 3v12H12a3 3 0 0 1 -3 -3zM13 13h5", 2.5f) },
     "com.vakit.app" to Logo(0xFF4FBFAF, 0xFF175A61) { yol("M22 18A8 8 0 1 1 13 8a6.5 6.5 0 0 0 9 10z") },
     "com.esik.ana" to Logo(0xFF3C3E42, 0xFF0A0A0B) { yol("M9.5 23V14.500a6 6 0 0 1 12 0V23M6.500 23h18", 2.6f) },
+    "com.pence.klavye" to Logo(0xFF3C3E42, 0xFF0A0A0B) { yol("M10.5 8C13 12 13.200 17 9.500 22C10.300 17 10 13 8.500 9.500zM15.500 7C18.500 11.500 18.800 17.500 14.800 24C15.800 18 15.500 13 13.300 8.800zM20.800 8C23.300 12 23.500 17 20 22C20.600 17 20.300 13 18.800 9.500z") },
     "com.kasa.merkez" to Logo(0xFFC6CDD7, 0xFF6C7480) { drawCircle(Color.White, 7.5f, Offset(15.5f, 15.5f), style = Stroke(2.5f)); yol("M15.5 15.5V11", 2.5f) },
     "com.hamza.cevirbak2" to Logo(0xFF2FA193, 0xFF0C3B3A) { yol("M8 11h10a4 4 0 0 1 0 9h-4l-4 3v-3a4 4 0 0 1 -2 -3.5z", 2.5f) },
     "com.perde.oynatici" to Logo(0xFF3A3F47, 0xFF0C0E10) { yol("M12 9.5v12l10 -6z") })

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- İzin istemez: internet izni de yoktur, yazılanlar telefondan çıkamaz. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries><package android:name="com.whatsapp" /></queries>
+    <application android:allowBackup="false" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="Pençe" android:supportsRtl="false" android:theme="@style/Theme.Pence">
+        <activity android:name=".AyarActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity>
+        <service android:name=".Servis" android:exported="true" android:label="Pençe" android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter><action android:name="android.view.InputMethod" /></intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/klavye" />
+        </service>
+        <provider android:name=".CikartmaKapi" android:authorities="com.pence.klavye.cikartma" android:exported="true" android:readPermission="com.whatsapp.sticker.READ" />
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="com.pence.klavye.dosya" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/yollar" />
+        </provider>
+    </application>
+</manifest>

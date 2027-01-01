@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<input-method xmlns:android="http://schemas.android.com/apk/res/android" android:settingsActivity="com.pence.klavye.AyarActivity" android:supportsSwitchingToNextInputMethod="true">
+    <subtype android:label="@string/turkce" android:imeSubtypeLocale="tr_TR" android:languageTag="tr" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true" />
+</input-method>
