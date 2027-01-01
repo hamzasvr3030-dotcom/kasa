@@ -19,8 +19,14 @@
     <application android:name=".VakitApp" android:allowBackup="false" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="Vakit" android:supportsRtl="false" android:theme="@style/Theme.Vakit">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/kisayollar" />
         </activity>
         <service android:name=".UykuServisi" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <service android:name=".SarjSaati" android:exported="true" android:label="Şarj saati" android:icon="@mipmap/ic_launcher" android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter><action android:name="android.service.dreams.DreamService" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+            <meta-data android:name="android.service.dream" android:resource="@xml/sarj_saati" />
+        </service>
+        <activity android:name=".SarjEkrani" android:exported="false" android:label="Şarj saati" android:theme="@style/Theme.Vakit" android:launchMode="singleTask" android:taskAffinity="" android:excludeFromRecents="true" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
         <receiver android:name=".AlarmAlici" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

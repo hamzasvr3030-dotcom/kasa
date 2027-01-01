@@ -30,7 +30,7 @@ class VakitApp : Application() {
 
 /** Rota'nın okul takvimi: ders saatinde bildirimler sessiz gelir. */
 object Dersler {
-    private lateinit var dosya: File; private var veri: JSONObject? = null
+    private lateinit var dosya: File; private var veri: JSONObject? = null; val takvim get() = veri
     fun init(c: Context) { dosya = File(c.filesDir, "okul.json"); runCatching { if (dosya.exists()) veri = JSONObject(dosya.readText()) } }
     fun yukle(t: String) { veri = JSONObject(t) }
     fun yenile() { runCatching { if (dosya.exists() && System.currentTimeMillis() - dosya.lastModified() < 86_400_000) return; indir("https://raw.githubusercontent.com/hamzasvr3030-dotcom/rota/main/veri/okul.json")?.let { veri = JSONObject(it); dosya.writeText(it) } } }
@@ -111,6 +111,6 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 33 && Depo.s.ezan && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != 0) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
         setContent { Kok(this) } }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); git(i) }
-    private fun git(i: Intent?) { when (i?.getStringExtra("git")) { "gunun" -> Gez.sekme(Yol.Gunun); "takip" -> { Gez.sekme(Yol.Gunun); Gez.git(Yol.Takip) }; "vakit" -> Gez.sekme(Yol.Vakit); else -> return }; Acildi.bitti = true }
+    private fun git(i: Intent?) { when (i?.getStringExtra("git")) { "gunun" -> Gez.sekme(Yol.Gunun); "takip" -> { Gez.sekme(Yol.Gunun); Gez.git(Yol.Takip) }; "vakit" -> Gez.sekme(Yol.Vakit); "sarj" -> { Gez.sekme(Yol.Vakit); Gez.git(Yol.Sarj) }; else -> return }; Acildi.bitti = true }
     override fun onStop() { super.onStop(); Dinle.arkada() }
 }
