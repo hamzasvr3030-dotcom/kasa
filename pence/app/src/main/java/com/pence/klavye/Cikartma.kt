@@ -41,8 +41,9 @@ fun ozelKlasor(c: Context) = File(c.filesDir, "ozel").apply { mkdirs() }
 fun benimkiler(c: Context) = ozelKlasor(c).listFiles { f -> f.name.endsWith(".webp") }.orEmpty().sortedByDescending { it.name }.map { it.nameWithoutExtension }
 fun cikartmaAc(c: Context, ad: String): java.io.InputStream = if (ad.startsWith("o_")) File(ozelKlasor(c), "$ad.webp").inputStream() else c.assets.open("cikartma/$ad.webp")
 /** Çıkartmayı klavyeden göndermek için paylaşılabilir adres. [tur]: image/png ise saydam PNG'ye çevrilir. */
-fun cikartmaUri(c: Context, ad: String, png: Boolean): Uri {
-    val d = File(c.cacheDir, "cikartma").apply { mkdirs() }; val f = File(d, ad + if (png) ".png" else ".webp")
-    if (!f.exists()) { val g = File(d, f.name + ".yeni"); cikartmaAc(c, ad).use { i -> g.outputStream().use { o -> if (png) android.graphics.BitmapFactory.decodeStream(i).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o) else i.copyTo(o) } }; g.renameTo(f) }
+fun cikartmaUri(c: Context, ad: String, png: Boolean, minik: Boolean = false): Uri {
+    val d = File(c.cacheDir, "cikartma").apply { mkdirs() }; val f = File(d, ad + (if (minik) "_minik" else "") + if (png) ".png" else ".webp")
+    if (!f.exists()) { val g = File(d, f.name + ".yeni"); cikartmaAc(c, ad).use { i -> g.outputStream().use { o -> if (minik) { val b = android.graphics.BitmapFactory.decodeStream(i); val y = android.graphics.Bitmap.createBitmap(512, 512, android.graphics.Bitmap.Config.ARGB_8888); android.graphics.Canvas(y).drawBitmap(b, null, android.graphics.RectF(156f, 156f, 356f, 356f), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG or android.graphics.Paint.ANTI_ALIAS_FLAG)); @Suppress("DEPRECATION") y.compress(if (png) android.graphics.Bitmap.CompressFormat.PNG else android.graphics.Bitmap.CompressFormat.WEBP, 92, o) }
+        else if (png) android.graphics.BitmapFactory.decodeStream(i).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o) else i.copyTo(o) } }; g.renameTo(f) }
     return FileProvider.getUriForFile(c, "com.pence.klavye.dosya", f)
 }

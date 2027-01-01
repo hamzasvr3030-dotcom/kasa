@@ -38,3 +38,6 @@ val EMOJI = listOf(
     "esya" to "💡 📱 💻 ⌨️ 🖥 🖨 🖱 💾 📷 📹 📞 📺 📻 ⏰ ⌛ 🔋 🔌 🔦 🧯 💸 💵 💳 💎 ⚖️ 🔧 🔨 🛠 ⛏ 🔩 ⚙️ 🧲 🔬 🔭 📡 💊 🧪 🌡 🧹 🛒 🎁 🎈 🎉 🎊 ✉️ 📩 📦 📅 📈 📊 📋 📌 📍 📎 ✂️ 📏 📐 🖊 ✏️ 📝 📚 📖 🔖 🔍 🔒 🔓 🔑 🚪 🛏 🚿 👕 👖 👟 🎒 👓 🕶 ⌚ 👑",
     "kalp" to "🖤 🤍 ❤️ 🧡 💛 💚 💙 💜 🤎 💔 ❤️‍🔥 💕 💞 💓 💗 💖 💘 💝 💯 ✅ ❌ ⭕ 🚫 ❗ ❓ ‼️ ⚠️ 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 ◼️ ◻️ ▶️ ⏸ ⏩ ⏪ 🔁 🔀 ➕ ➖ ➗ ✖️ ♾ 💲 ➡️ ⬅️ ⬆️ ⬇️ 🔔 🔕 🔊 🔇 💬 💭 🕐 🆗 🆕 🆓 🔝 🏁 🚩 🏴 🏳️ 🇹🇷",
 ).map { (a, s) -> a to s.split(' ') }
+
+/** Yazının içine giren Beşiktaş dizileri: hepsi her telefonun tanıdığı emojilerden kurulur. */
+val BJK_YAZI = listOf("🦅", "🖤", "🤍", "🖤🤍", "🖤🤍🖤🤍", "🦅🖤🤍", "⚫⚪", "⚫⚪⚫⚪", "⬛⬜⬛⬜", "⭐⭐⭐", "1️⃣9️⃣0️⃣3️⃣", "🏴🏳️", "🦅🔥", "🦅⚽", "🦅🏆", "👑🦅", "💪🦅", "🧣🖤🤍", "🥁📣", "🔥🔥🔥", "⚽🥅", "🏟🖤🤍", "🦅🦅🦅", "🖤🦅🤍", "Haydi Kartal 🦅", "Gol gol gol ⚽🦅", "En büyük Beşiktaş 🖤🤍", "Kartal gol gol 🔥", "Siyah ⚫ Beyaz ⚪", "Seviyorum 🖤🤍🦅")

@@ -1,6 +1,4 @@
-60 Beşiktaş emojisi
+Yazının içine giren Beşiktaş emojileri
 
-- Kartalcık: atkılı, meşaleli, bayraklı, davulcu ve daha çoğu
-- Forma, bayrak, arma, 1903, üç yıldız, skor tabelası
-- Fotoğraftan kendi emojini yap: daire, kare ya da kalp
-- WhatsApp için iki yeni paket
+- Yıldız sekmesi: kartal, siyah beyaz kalpler, 1903 ve hazır sözler yazının içine girer
+- Kendi çizimlerimizde basılı tutunca küçük boy gider
