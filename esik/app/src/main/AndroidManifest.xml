@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
+    <queries>
+        <package android:name="com.kasa.merkez" />
+        <package android:name="com.rota.app" />
+        <package android:name="com.vakit.app" />
+        <package android:name="com.perde.oynatici" />
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <intent><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent>
+        <intent><action android:name="android.media.action.STILL_IMAGE_CAMERA_SECURE" /></intent>
+        <intent><action android:name="android.intent.action.DIAL" /></intent>
+        <intent><action android:name="android.intent.action.WEB_SEARCH" /></intent>
+    </queries>
+
+    <application android:name=".EsikApp" android:allowBackup="false" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="Eşik" android:supportsRtl="false" android:theme="@style/Theme.Esik">
+        <activity android:name=".EvActivity" android:exported="true" android:launchMode="singleTask" android:clearTaskOnLaunch="true" android:stateNotNeeded="true" android:resumeWhilePausing="true" android:taskAffinity="" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|navigation" tools:ignore="LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".AyarActivity" android:exported="true" android:launchMode="singleTask" android:taskAffinity="com.esik.ana.ayar" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" tools:ignore="LockedOrientationActivity">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity>
+        <activity android:name=".KilitActivity" android:exported="false" android:launchMode="singleInstance" android:excludeFromRecents="true" android:taskAffinity="com.esik.ana.kilit" android:showWhenLocked="true" android:screenOrientation="portrait" android:theme="@style/Theme.Esik.Kilit" android:windowSoftInputMode="adjustResize" android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|navigation" tools:ignore="LockedOrientationActivity" />
+        <activity android:name=".GolActivity" android:exported="false" android:launchMode="singleInstance" android:excludeFromRecents="true" android:taskAffinity="com.esik.ana.gol" android:showWhenLocked="true" android:turnScreenOn="true" android:screenOrientation="portrait" android:theme="@style/Theme.Esik.Kilit" tools:ignore="LockedOrientationActivity" />
+        <service android:name=".KilitServisi" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Ekran kapanınca kilit sayfasını hazırlar ve maç günü golü izler" />
+        </service>
+        <receiver android:name=".Acilis" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <!-- Kasa SDK -->
+        <activity android:name="kasa.sdk.HealthActivity" android:exported="true" android:theme="@style/Theme.Esik.Saydam" android:excludeFromRecents="true" android:noHistory="true" />
+        <provider android:name="kasa.sdk.KasaBridge" android:authorities="${applicationId}.kasa" android:exported="true" />
+    </application>
+</manifest>
